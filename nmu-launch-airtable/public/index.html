@@ -292,6 +292,28 @@ button.dd{cursor:pointer;font-family:inherit}
 .dw-icon:hover{background:#F6F8FC}
 .dw-menu{top:38px;right:0;left:auto;width:230px}
 .dw-saved{font-size:13px;color:#1A6641;margin-top:6px}
+
+/* D8: Admin group at the bottom of the menu; the current role is a chip at the top that opens the role picker */
+.nav>*{flex-shrink:0}
+.nav-admin{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.3)}
+.nav-admin+.nav-foot{margin-top:10px}
+.nav-group{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--on-navy-soft);padding:0 12px 4px}
+.rolechip-wrap{display:flex;flex-direction:column;gap:6px}
+.rolechip{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:44px;padding:4px 8px;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:rgba(255,255,255,.08);color:var(--on-navy);cursor:pointer;text-align:left;font-family:inherit}
+.rolechip:hover{background:rgba(255,255,255,.16)}
+.rc-av{flex:none;width:28px;height:28px;border-radius:50%;background:#FFFFFF;color:var(--navy);font-weight:700;font-size:12px;display:inline-grid;place-items:center}
+.rc-text{display:none;flex:1;min-width:0;flex-direction:column;line-height:1.25}
+.nav.open .rc-text,.nav.keep .rc-text{display:flex}
+.rc-k{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--on-navy-soft)}
+.rc-v{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rolelist{display:none;flex-direction:column;gap:2px;padding:6px;border-radius:10px;background:#FFFFFF;color:var(--ink)}
+.nav.open .rolelist,.nav.keep .rolelist{display:flex}
+.rolelist .ri{display:flex;flex-direction:column;align-items:flex-start;gap:0;border:0;background:transparent;text-align:left;padding:6px 8px;border-radius:6px;cursor:pointer;font-family:inherit;color:var(--ink);font-size:13.5px}
+.rolelist .ri:hover{background:#F6F8FC}
+.rolelist .ri[aria-checked="true"]{background:#E3F5FB;font-weight:700;box-shadow:inset 3px 0 0 var(--navy)}
+.rolelist .ri-r{font-size:12.5px;color:#46526F;font-weight:400}
+.rolelist :focus-visible,.nav .rolelist :focus-visible{outline:2px solid var(--navy)!important}
+.nav:not(.open):not(.keep) .nav-group{display:none}
 </style>
 </helmet>
 <div class="shell {{ shellCls }}">
@@ -305,18 +327,24 @@ button.dd{cursor:pointer;font-family:inherit}
       <img class="full" src="./assets/nmu-logo-white.png" alt="No More Under">
       <div class="nl nav-sub">Program planner</div>
     </div>
+    <div class="rolechip-wrap">
+      <button class="rolechip" aria-haspopup="menu" aria-expanded="{{ roleOpen }}" aria-label="Viewing as {{ meLabel }}. Change role" title="Viewing as {{ meLabel }}" onClick="{{ toggleRole }}"><span class="rc-av" aria-hidden="true">{{ meInitials }}</span><span class="nl rc-text"><span class="rc-k">Viewing as</span><span class="rc-v">{{ meLabel }}</span></span><i aria-hidden="true" class="nl ph ph-caret-up-down"></i></button>
+      <sc-if value="{{ roleOpen }}"><div class="rolelist nl" role="menu" aria-label="Choose a role to view the app as"><sc-for list="{{ userOpts }}" as="o"><button role="menuitemradio" aria-checked="{{ o.on }}" class="ri" onClick="{{ o.go }}"><span class="ri-n">{{ o.name }}</span><span class="ri-r">{{ o.role }}</span></button></sc-for></div></sc-if>
+    </div>
     <nav aria-label="Main" class="nav-items">
       <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
         <button class="nav-btn" onClick="{{ n.go }}" aria-current="{{ n.current }}" aria-label="{{ n.aria }}" title="{{ n.label }}"><i aria-hidden="true" class="{{ n.icon }}"></i><span class="nl">{{ n.label }}</span><sc-if value="{{ n.hasBadge }}"><span class="nav-badge" aria-hidden="true">{{ n.badge }}<span class="nl"> late</span></span></sc-if></button>
       </sc-for>
     </nav>
+    <sc-if value="{{ hasAdminNav }}"><nav aria-label="Admin" class="nav-items nav-admin">
+      <div class="nl nav-group">Admin</div>
+      <sc-for list="{{ navAdmin }}" as="n">
+        <button class="nav-btn" onClick="{{ n.go }}" aria-current="{{ n.current }}" aria-label="{{ n.aria }}" title="{{ n.label }}"><i aria-hidden="true" class="{{ n.icon }}"></i><span class="nl">{{ n.label }}</span></button>
+      </sc-for>
+    </nav></sc-if>
     <div class="nav-foot">
       <div class="nl viewas">
-        <label for="role-switch" class="eyebrow">Viewing as</label>
-        <select id="role-switch" key="{{ userId }}" value="{{ userId }}" onChange="{{ onUser }}">
-          <sc-for list="{{ userOpts }}" as="o"><option value="{{ o.id }}">{{ o.label }}</option></sc-for>
-        </select>
-        <div style="font-size:12.5px;color:#56627F">{{ accessNote }}</div>
+        <div style="font-size:12.5px">{{ accessNote }}</div>
         <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#46526F"><span style="width:6px;height:6px;border-radius:50%;background:{{ modeDot }}"></span>{{ modeLabel }}</div>
       </div>
       <label class="nl keepsw"><input type="checkbox" checked="{{ navKeep }}" onChange="{{ toggleKeep }}">Keep menu open</label>
@@ -1434,7 +1462,7 @@ const HEALTH = {
 const NAV = {
   mytasks: ['My tasks', 'ph ph-check-square'], programs: ['All programs', 'ph ph-squares-four'], new: ['New program', 'ph ph-plus-circle'],
   history: ['Change history', 'ph ph-clock-counter-clockwise'], templates: ['Templates', 'ph ph-tree-structure'],
-  admin: ['Users & data', 'ph ph-users-three'], portal: ['Partner portal', 'ph ph-handshake'], calendar: ['Calendar', 'ph ph-calendar-blank'],
+  admin: ['Users & roles', 'ph ph-users-three'], portal: ['Partner portal', 'ph ph-handshake'], calendar: ['Calendar', 'ph ph-calendar-blank'],
 };
 // Roles and permissions (design proposal, section 9). Job titles map to four access levels.
 // Admin = Executive Director; Program Manager; Other Staff = Program Assistant, Grant Writer,
@@ -1547,7 +1575,7 @@ class Component extends DCLogic {
     this.setState({ ready: true, db, ...ui, ...pref });
     this._kd = () => { this._kbd = true; }; this._pd = () => { this._kbd = false; };
     window.addEventListener('keydown', this._kd, true); window.addEventListener('pointerdown', this._pd, true);
-    this._onKey = e => { if (e.key !== 'Escape') return; if (this.state.dd || this.state.pgMore) this.setState({ dd: null, pgMore: false }); else if (this.state.navOpen) { this.setState({ navOpen: false }); document.querySelector('#nmu-nav .nav-expand')?.focus(); } else if (this.state.tplEdit) this.setState({ tplEdit: null }); else if (this.state.resched) this.setState({ resched: null }); else if (this.state.calSub) this.setState({ calSub: false }); else if (this.state.taskId && this.state.dwr && this.state.dwr.menu) this.setState(st => ({ dwr: { ...st.dwr, menu: false } })); else if (this.state.taskId) this.setState({ taskId: null }); };
+    this._onKey = e => { if (e.key !== 'Escape') return; if (this.state.dd || this.state.pgMore) this.setState({ dd: null, pgMore: false }); else if (this.state.roleOpen) { this.setState({ roleOpen: false }); document.querySelector('.rolechip')?.focus(); } else if (this.state.navOpen) { this.setState({ navOpen: false }); document.querySelector('#nmu-nav .nav-expand')?.focus(); } else if (this.state.tplEdit) this.setState({ tplEdit: null }); else if (this.state.resched) this.setState({ resched: null }); else if (this.state.calSub) this.setState({ calSub: false }); else if (this.state.taskId && this.state.dwr && this.state.dwr.menu) this.setState(st => ({ dwr: { ...st.dwr, menu: false } })); else if (this.state.taskId) this.setState({ taskId: null }); };
     window.addEventListener('keydown', this._onKey);
   }
   componentWillUnmount() { window.removeEventListener('keydown', this._onKey); window.removeEventListener('keydown', this._kd, true); window.removeEventListener('pointerdown', this._pd, true); }
@@ -1895,21 +1923,24 @@ class Component extends DCLogic {
     // Navigation: icon rail (desktop), labeled rail (tablet), top bar + bottom tabs (phone). Same items per role.
     const lateMine = tasks.filter(t => t.ownerId === me.id && t.status !== 'Done' && t.due < t0 && liveP(t.programId)).length;
     const SHORT = { mytasks: 'My tasks', programs: 'Programs', calendar: 'Calendar', history: 'History', new: 'New', templates: 'Templates', admin: 'Users', portal: 'Portal' };
-    const nav = access.map(k => {
+    const navAll = access.map(k => {
       const active = view === k || (k === 'programs' && view === 'program');
       const badge = k === 'mytasks' && lateMine ? String(lateMine) : '';
       return { label: NAV[k][0], short: SHORT[k], icon: NAV[k][1], badge, hasBadge: !!badge, aria: NAV[k][0] + (badge ? `, ${badge} late` : ''), current: active ? 'page' : undefined, go: () => { this.closeNavNow(); this.go(k, k === 'new' ? { wiz: this.freshWiz() } : {}); } };
     });
-    const tabItems = nav.filter(n => !['new', 'templates', 'admin'].includes(access[nav.indexOf(n)])).slice(0, 4);
+    const ADMIN_NAV = ['templates', 'admin'];
+    const nav = navAll.filter((n, i) => !ADMIN_NAV.includes(access[i])), navAdmin = navAll.filter((n, i) => ADMIN_NAV.includes(access[i]));
+    const tabItems = navAll.filter((n, i) => !['new', 'templates', 'admin'].includes(access[i])).slice(0, 4);
     const tabbar = isPartner ? [] : [...tabItems, { short: 'More', icon: 'ph ph-dots-three-outline', current: undefined, go: () => this.setState({ navOpen: true }) }];
     const progOpts = db.Programs.slice().sort((a, b) => (!!a.archived - !!b.archived) || (a.name < b.name ? -1 : 1)).map(p => ({ id: p.id, name: p.archived ? `${p.name} (archived)` : p.name }));
     const navOpen = !!s.navOpen, navKeep = !!s.navKeep;
-    const TITLES = { mytasks: 'My tasks', programs: 'All programs', program: (pById[s.programId] || {}).name || 'Program', new: 'New program', templates: 'Templates', admin: 'Users & data', calendar: 'Calendar', history: 'Change history', portal: 'Partner portal' };
+    const TITLES = { mytasks: 'My tasks', programs: 'All programs', program: (pById[s.programId] || {}).name || 'Program', new: 'New program', templates: 'Templates', admin: 'Users & roles', calendar: 'Calendar', history: 'Change history', portal: 'Partner portal' };
 
     const out = {
-      ...base, loading: false, roles, progOpts, nav, tabbar, userId: me.id,
-      userOpts: users.filter(u => u.active).map(u => ({ id: u.id, label: `${u.name} — ${u.role}` })),
-      onUser: e => this.go(this.state.view, { userId: e.target.value }),
+      ...base, loading: false, roles, progOpts, nav, navAdmin, hasAdminNav: navAdmin.length > 0, tabbar, userId: me.id,
+      // Until real sign-in ships: the current role is always visible and one click opens the role picker. Each role lands on its own first page.
+      roleOpen: !!s.roleOpen, toggleRole: () => this.setState({ roleOpen: !s.roleOpen, navOpen: true }),
+      userOpts: users.filter(u => u.active).map(u => ({ id: u.id, name: u.name, role: u.role, on: u.id === me.id, go: () => this.go(levelOf(u.role) === 'Admin' ? 'programs' : levelOf(u.role) === 'Partner POC' ? 'portal' : 'mytasks', { userId: u.id, roleOpen: false }) })),
       accessNote: LEVEL_NOTE[level], meLabel: `${me.name} · ${me.role}`, meInitials: initials(me.name),
       modeLabel: this.api.mode === 'mock' ? 'Mock data · saved in this browser' : 'Connected to Airtable',
       modeDot: this.api.mode === 'mock' ? '#B86E00' : '#1C7A4C',
