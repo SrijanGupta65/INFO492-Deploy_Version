@@ -6,12 +6,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "bundle": "node tools/build-bundle.mjs"
+    "bundle": "node tools/build-bundle.mjs",
+    "test": "node tests/status-save.test.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
     "react": "19.1.10",
     "react-dom": "19.1.10"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
 }

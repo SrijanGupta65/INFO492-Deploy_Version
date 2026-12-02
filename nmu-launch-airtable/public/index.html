@@ -1611,18 +1611,37 @@ class Component extends DCLogic {
     return days;
   }
   fail(e) { this.flash('Save failed — ' + e.message); }
-  local(table, id, p) { this.setState(s => ({ db: { ...s.db, [table]: s.db[table].map(r => r.id === id ? { ...r, ...p } : r) } })); }
+  // Every change made on screen is remembered while a reload is in flight, so a slow reload (an older snapshot) can
+  // never put an old value back on screen over a newer one. See reload().
+  local(table, id, p) {
+    if (this._reloading) this._recent.push({ table, id, p });
+    this.setState(s => ({ db: { ...s.db, [table]: s.db[table].map(r => r.id === id ? { ...r, ...p } : r) } }));
+  }
   patch(table, id, p) { this.local(table, id, p); this.api.update(table, id, p).catch(e => this.fail(e)); }
   patchMany(table, list) {
     const mp = Object.fromEntries(list.map(x => [x.id, x.patch]));
+    if (this._reloading) list.forEach(x => this._recent.push({ table, id: x.id, p: x.patch }));
     this.setState(s => ({ db: { ...s.db, [table]: s.db[table].map(r => mp[r.id] ? { ...r, ...mp[r.id] } : r) } }));
     this.api.updateMany(table, list).catch(e => this.fail(e));
   }
   insert(table, recs) {
     this.setState(s => ({ db: { ...s.db, [table]: [...s.db[table], ...recs] } }));
-    return this.api.createMany(table, recs).then(() => { if (this.api.mode !== 'mock') this.reload(); }).catch(e => this.fail(e));
+    return this.api.createMany(table, recs).then(() => { if (this.api.mode !== 'mock' || this.api.simulateServer) this.reload(); }).catch(e => this.fail(e));
   }
-  async reload() { const db = await this.api.listAll(); const fix = id => (id && this.api.resolveId ? this.api.resolveId(id) : id); this.setState({ db, programId: fix(this.state.programId), taskId: fix(this.state.taskId) }); }
+  // Reload from the server. Writes that started while this read was running are applied on top of the result,
+  // and only the newest reload is used, so the screen never goes back to an older status (E1).
+  async reload() {
+    const seq = this._rseq = (this._rseq || 0) + 1;
+    this._reloading = true; this._recent = [];
+    let db;
+    try { db = await this.api.listAll(); } catch (e) { if (seq === this._rseq) this._reloading = false; throw e; }
+    if (seq !== this._rseq) return;
+    this._reloading = false;
+    const fix = id => (id && this.api.resolveId ? this.api.resolveId(id) : id);
+    this._recent.forEach(({ table, id, p }) => { const rid = fix(id); db[table] = db[table].map(r => (r.id === rid || r.id === id) ? { ...r, ...p } : r); });
+    this._recent = [];
+    this.setState({ db, programId: fix(this.state.programId), taskId: fix(this.state.taskId) });
+  }
   log(e) { this.insert('ChangeLog', [{ id: this.m.rid('log'), at: new Date().toISOString(), userId: (this.state.db.Users.find(u => u.id === this.state.userId) || this.state.db.Users.find(u => u.active) || this.state.db.Users[0] || {}).id || '', programId: '', taskId: '', field: '', from: '', to: '', note: '', ...e }]); }
   uname(id) { const u = this.state.db.Users.find(x => x.id === id); return u ? u.name : 'Unassigned'; }
   setTask(t, field, val) {

@@ -376,12 +376,20 @@ function createMockAdapter() {
   if (!db) db = seed();
   const persist = () => localStorage.setItem(KEY, JSON.stringify(db));
   persist();
+  // Test switch: ?mock=1&lag=300 makes the sample data behave like the live adapter on a slow connection: writes run
+  // one at a time and take `lag` ms; a read waits for the writes queued before it, then returns what it saw when it
+  // started, 2x`lag` ms later. The app also reloads after each write, like it does live.
+  const lag = (() => { try { return Number((/[?&]lag=(\d+)/.exec(location.search) || [])[1]) || 0; } catch (e) { return 0; } })();
+  const wait = ms => (lag ? new Promise(r => setTimeout(r, ms)) : null);
+  let queue = Promise.resolve();
+  const queued = fn => { if (!lag) return Promise.resolve().then(fn); const p = queue.catch(() => { }).then(fn); queue = p; return p; };
   return {
     mode: 'mock',
-    async listAll() { return clone(db); },
-    async createMany(table, recs) { db[table].push(...clone(recs)); persist(); return recs; },
-    async update(table, id, patch) { db[table] = db[table].map(r => r.id === id ? { ...r, ...patch } : r); persist(); },
-    async updateMany(table, list) { const m = Object.fromEntries(list.map(x => [x.id, x.patch])); db[table] = db[table].map(r => m[r.id] ? { ...r, ...m[r.id] } : r); persist(); },
+    simulateServer: lag > 0,
+    async listAll() { if (lag) await queue.catch(() => { }); const snap = clone(db); await wait(lag * 2); return snap; },
+    createMany: (table, recs) => queued(async () => { await wait(lag / 2); db[table].push(...clone(recs)); persist(); return recs; }),
+    update: (table, id, patch) => queued(async () => { await wait(lag); db[table] = db[table].map(r => r.id === id ? { ...r, ...patch } : r); persist(); }),
+    updateMany: (table, list) => queued(async () => { await wait(lag); const m = Object.fromEntries(list.map(x => [x.id, x.patch])); db[table] = db[table].map(r => m[r.id] ? { ...r, ...m[r.id] } : r); persist(); }),
     async reset() { db = seed(); persist(); return clone(db); },
     // Sample data keeps small files in this browser only (localStorage is limited to a few MB).
     async uploadAttachment(taskId, file) {
