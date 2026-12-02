@@ -270,6 +270,18 @@ button.dd{cursor:pointer;font-family:inherit}
 .bar>span{background:var(--aqua)}
 .bottombar button[aria-current="page"]{color:var(--navy);box-shadow:inset 0 3px 0 var(--aqua)}
 .topbar{background:var(--navy);border-bottom:0}.topbar .tt{color:var(--on-navy)}.topbar .nav-expand{background:transparent;border-color:rgba(255,255,255,.55);color:var(--on-navy)}
+
+/* D4: program filter as a segmented control, with the active program named above the list */
+.ptabs.noline{border-bottom:0}
+.pseg{display:inline-flex;max-width:100%;overflow-x:auto;border:1px solid #8792AC;border-radius:10px;background:#FFFFFF}
+.pseg .ptab{height:38px;padding:0 14px;border:0;border-right:1px solid #C5CEDD;border-radius:0;background:#FFFFFF;color:#2E3A59;gap:8px}
+.pseg .ptab:last-child{border-right:0}
+.pseg .ptab:hover{background:#F6F8FC}
+.pseg .ptab .n{color:#56627F;font-weight:600}
+.pseg .ptab[aria-selected="true"]{background:var(--navy);color:var(--on-navy)}
+.pseg .ptab[aria-selected="true"] .n{color:var(--on-navy)}
+.pseg .ptab:focus-visible{outline-offset:-3px}
+.fsum.showing{font-size:14px;color:#14213D}
 </style>
 </helmet>
 <div class="shell {{ shellCls }}">
@@ -348,10 +360,12 @@ button.dd{cursor:pointer;font-family:inherit}
           </div>
         </sc-if>
 
-        <div role="tablist" aria-label="Programs" class="ptabs" style="margin-bottom:14px">
-          <sc-for list="{{ my.tabs }}" as="tb"><button role="tab" class="ptab" onClick="{{ tb.go }}" aria-selected="{{ tb.selected }}" aria-label="{{ tb.aria }}"><sc-if value="{{ tb.pinned }}"><i aria-hidden="true" class="ph-fill ph-star" style="color:#B07A00"></i></sc-if>{{ tb.label }}<span class="n {{ tb.nCls }}">{{ tb.count }}</span></button></sc-for>
+        <div class="ptabs noline" style="margin-bottom:14px;align-items:center;gap:12px">
+          <div role="tablist" aria-label="Programs" class="pseg">
+          <sc-for list="{{ my.tabs }}" as="tb"><button role="tab" class="ptab" onClick="{{ tb.go }}" aria-selected="{{ tb.selected }}" aria-label="{{ tb.aria }}"><sc-if value="{{ tb.pinned }}"><i aria-hidden="true" class="ph-fill ph-star" style="color:#B07A00"></i></sc-if>{{ tb.label }}<span class="n">· {{ tb.count }}</span><sc-if value="{{ tb.hasLate }}"><span class="badge b-late">{{ tb.lateLabel }}</span></sc-if></button></sc-for>
+          </div>
           <sc-if value="{{ my.hasMore }}">
-            <label class="dd {{ my.moreCls }}" style="margin-bottom:6px"><span class="k">More programs</span><select key="{{ my.moreKey }}" value="{{ my.moreVal }}" onChange="{{ my.onMore }}" aria-label="More programs"><option value="">Choose…</option><sc-for list="{{ my.moreOpts }}" as="o"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select></label>
+            <label class="dd {{ my.moreCls }}"><span class="k">More programs</span><select key="{{ my.moreKey }}" value="{{ my.moreVal }}" onChange="{{ my.onMore }}" aria-label="More programs"><option value="">Choose…</option><sc-for list="{{ my.moreOpts }}" as="o"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select></label>
           </sc-if>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
@@ -361,7 +375,7 @@ button.dd{cursor:pointer;font-family:inherit}
             <sc-for list="{{ my.cats }}" as="c"><button onClick="{{ c.go }}" aria-pressed="{{ c.selected }}" aria-label="{{ c.ariaLabel }}" style="display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px;border-radius:999px;border:1px solid {{ c.border }};background:{{ c.bg }};color:#14213D;font-size:13px;font-weight:{{ c.weight }};cursor:pointer;white-space:nowrap;flex:none"><span aria-hidden="true" style="width:10px;height:10px;border-radius:3px;background:{{ c.dot }}"></span>{{ c.label }}<span style="color:#56627F;font-weight:400">{{ c.count }}</span></button></sc-for>
           </div>
         </div>
-        <div class="fsum" style="margin-bottom:20px"><span>{{ my.fsum }}</span><sc-if value="{{ my.canClear }}"><button class="linkbtn" style="font-size:13px" onClick="{{ my.clear }}">Clear filters</button></sc-if><sc-if value="{{ my.filtered }}"><button class="linkbtn" style="font-size:13px" onClick="{{ my.openProgram }}">Open {{ my.filterName }}</button></sc-if></div>
+        <div class="fsum showing" style="margin-bottom:20px"><span><strong>Showing: {{ my.showName }}</strong> · {{ my.showRest }}</span><sc-if value="{{ my.filtered }}"><button class="linkbtn" style="font-size:13px" onClick="{{ my.showAll }}">Show all programs</button></sc-if><sc-if value="{{ my.canClear }}"><button class="linkbtn" style="font-size:13px" onClick="{{ my.clear }}">Clear filters</button></sc-if><sc-if value="{{ my.filtered }}"><button class="linkbtn" style="font-size:13px" onClick="{{ my.openProgram }}">Open {{ my.filterName }}</button></sc-if></div>
 
         <sc-if value="{{ my.empty }}" hint-placeholder-val="{{ false }}">
           <div style="padding:28px;border:1px dashed #8792AC;border-radius:10px;color:#46526F;font-family:var(--serif);font-size:20px">{{ my.emptyText }}</div>
@@ -1863,8 +1877,8 @@ class Component extends DCLogic {
       const pinnedMine = myProgIds.filter(id => pById[id].pinned).slice(0, 4);
       const tabIds = ['all', ...pinnedMine, ...(pf !== 'all' && !pinnedMine.includes(pf) ? [pf] : [])];
       const tabs = tabIds.map(id => {
-        const od = id === 'all' ? 0 : odCount(id), n = openCount(id), label = id === 'all' ? 'All programs' : pById[id].name;
-        return { label, pinned: id !== 'all' && !!pById[id].pinned, count: od ? `${od} late` : n, nCls: od ? 'late' : '', selected: pf === id, aria: `${label}: ${n} open${od ? `, ${od} late` : ''}`, go: () => this.setState({ myProgram: id, expanded: {} }) };
+        const od = odCount(id), n = openCount(id), label = id === 'all' ? 'All programs' : pById[id].name;
+        return { label, pinned: id !== 'all' && !!pById[id].pinned, count: `${n} open`, hasLate: od > 0, lateLabel: `${od} late`, selected: pf === id, aria: `${label}: ${n} open${od ? `, ${od} late` : ''}`, go: () => this.setState({ myProgram: id, expanded: {} }) };
       });
       const moreIds = myProgIds.filter(id => !tabIds.includes(id)).sort((a, b) => openCount(b) - openCount(a));
       const soon = myProgIds.map(id => pById[id]).filter(p => p.day1 && m.diffDays(p.day1, t0) >= -4).sort((a, b) => a.day1 < b.day1 ? -1 : 1);
@@ -1891,7 +1905,9 @@ class Component extends DCLogic {
         onMore: e => e.target.value && this.setState({ myProgram: e.target.value, expanded: {} }),
         ...W, scopes: scopeSeg(scope, k => this.setState({ myScope: k })),
         cats: catChips(byProg.filter(t => t.status !== 'Done'), cf, k => this.setState({ myCat: k, expanded: {} })),
-        fsum: `Showing ${plural(shownN, scope === 'all' ? 'task' : 'open task')}${cf !== 'all' ? ` (${cf})` : ''} in ${progLabel}, ${whenLabelOf(W.when, W.from, W.to)}${W.when !== 'any' && overdue.length ? ', plus everything overdue' : ''}${scope === 'all' ? ', finished tasks included' : ''}.`,
+        showName: pf === 'all' ? 'All programs' : `${pById[pf].name} only`,
+        showRest: `${(() => { const nShownOpen = shownN - doneL.length; return scope === 'all' ? plural(shownN, 'task') : nShownOpen < open.length ? `${nShownOpen} of ${open.length} open tasks` : plural(nShownOpen, 'open task'); })()}${cf !== 'all' ? ` (${cf})` : ''} · ${whenLabelOf(W.when, W.from, W.to)}${W.when !== 'any' && overdue.length ? ' · overdue work always included' : ''}${scope === 'all' ? ' · finished tasks included' : ''}`,
+        showAll: () => this.setState({ myProgram: 'all', expanded: {} }),
         canClear, clear: () => this.setState({ myWhen: 'any', myFrom: '', myTo: '', myScope: 'open', myCat: 'all', expanded: {} }),
         filtered: pf !== 'all' && access.includes('programs'), filterName: pf !== 'all' ? pById[pf].name : '', openProgram: () => this.go('program', { programId: pf, tab: 'timeline' }),
         groups, empty: !groups.length && !doneL.length,
