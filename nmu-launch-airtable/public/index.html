@@ -395,9 +395,9 @@ button.dd{cursor:pointer;font-family:inherit}
             <div class="ghead"><h2 class="sec-h" style="color:{{ g.color }}">{{ g.label }}</h2><span class="sec-note">{{ g.note }}</span></div>
             <div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden">
               <sc-for list="{{ g.tasks }}" as="t" hint-placeholder-count="3">
-                <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 112px 132px;gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
+                <div class="trow" data-row="{{ t.id }}" onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 112px 132px;gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
                   <div class="c-main" style="min-width:0">
-                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button data-tname="{{ t.id }}" onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
                       <span style="font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }};flex:none">{{ t.category }}</span>
                       <sc-if value="{{ t.hasFiles }}"><span title="{{ t.filesTitle }}" style="font-size:12px;color:#46526F;flex:none;display:inline-flex;gap:2px;align-items:center"><i aria-hidden="true" class="ph ph-paperclip"></i><span class="sr">attachments:</span>{{ t.fileCount }}</span></sc-if>
                       <sc-if value="{{ t.partnerOwned }}"><span style="font-size:12px;padding:1px 6px;border-radius:4px;border:1px solid #A8E4F0;background:#FFFFFF;color:#0F5A66;flex:none;display:inline-flex;gap:4px;align-items:center"><i aria-hidden="true" class="ph ph-link-simple-horizontal"></i>Partner</span></sc-if>
@@ -407,7 +407,7 @@ button.dd{cursor:pointer;font-family:inherit}
                   </div>
                   <div class="c-owner" style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
                   <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
-                  <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
+                  <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" data-tid="{{ t.id }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
                 </div>
               </sc-for>
             </div>
@@ -420,9 +420,9 @@ button.dd{cursor:pointer;font-family:inherit}
             <button class="done-grp" onClick="{{ my.toggleDone }}" aria-expanded="{{ my.doneOpen }}"><i aria-hidden="true" class="{{ my.doneIcon }}"></i>{{ my.doneLabel }}</button>
             <sc-if value="{{ my.doneOpen }}"><div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden;margin-top:8px">
               <sc-for list="{{ my.doneTasks }}" as="t">
-                <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 112px 132px;gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
+                <div class="trow" data-row="{{ t.id }}" onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 112px 132px;gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
                   <div class="c-main" style="min-width:0">
-                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button data-tname="{{ t.id }}" onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
                       <span style="font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }};flex:none">{{ t.category }}</span>
                       <sc-if value="{{ t.hasFiles }}"><span title="{{ t.filesTitle }}" style="font-size:12px;color:#46526F;flex:none;display:inline-flex;gap:2px;align-items:center"><i aria-hidden="true" class="ph ph-paperclip"></i><span class="sr">attachments:</span>{{ t.fileCount }}</span></sc-if>
                       <sc-if value="{{ t.partnerOwned }}"><span style="font-size:12px;padding:1px 6px;border-radius:4px;border:1px solid #A8E4F0;background:#FFFFFF;color:#0F5A66;flex:none;display:inline-flex;gap:4px;align-items:center"><i aria-hidden="true" class="ph ph-link-simple-horizontal"></i>Partner</span></sc-if>
@@ -432,7 +432,7 @@ button.dd{cursor:pointer;font-family:inherit}
                   </div>
                   <div class="c-owner" style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
                   <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
-                  <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
+                  <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" data-tid="{{ t.id }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
                 </div>
               </sc-for>
             </div></sc-if>
@@ -659,9 +659,9 @@ button.dd{cursor:pointer;font-family:inherit}
               </div>
               <sc-if value="{{ g.open }}"><div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden">
                 <sc-for list="{{ g.tasks }}" as="t" hint-placeholder-count="3">
-                  <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:{{ pg.cols }};gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
+                  <div class="trow" data-row="{{ t.id }}" onClick="{{ t.open }}" style="display:grid;grid-template-columns:{{ pg.cols }};gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
                   <sc-if value="{{ pg.edit }}"><div class="c-check"><input type="checkbox" checked="{{ t.checked }}" onClick="{{ stop }}" onChange="{{ t.onCheck }}" aria-label="{{ t.checkLabel }}" style="accent-color:#2340A8;width:16px;height:16px;margin:0;cursor:pointer"></div></sc-if><div class="c-main" style="min-width:0">
-                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button data-tname="{{ t.id }}" onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
                       <span style="font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }};flex:none">{{ t.category }}</span>
                       <sc-if value="{{ t.hasFiles }}"><span title="{{ t.filesTitle }}" style="font-size:12px;color:#46526F;flex:none;display:inline-flex;gap:2px;align-items:center"><i aria-hidden="true" class="ph ph-paperclip"></i><span class="sr">attachments:</span>{{ t.fileCount }}</span></sc-if>
                       <sc-if value="{{ t.partnerOwned }}"><span style="font-size:12px;padding:1px 6px;border-radius:4px;border:1px solid #A8E4F0;background:#FFFFFF;color:#0F5A66;flex:none;display:inline-flex;gap:4px;align-items:center"><i aria-hidden="true" class="ph ph-link-simple-horizontal"></i>Partner</span></sc-if>
@@ -671,7 +671,7 @@ button.dd{cursor:pointer;font-family:inherit}
                   </div>
                   <div class="c-owner" style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
                   <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
-                  <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
+                  <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" data-tid="{{ t.id }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
                 </div>
                 </sc-for>
               </div></sc-if>
@@ -684,9 +684,9 @@ button.dd{cursor:pointer;font-family:inherit}
               <button class="done-grp" onClick="{{ pg.toggleDone }}" aria-expanded="{{ pg.doneOpen }}"><i aria-hidden="true" class="{{ pg.doneIcon }}"></i>{{ pg.doneGroupLabel }}</button>
               <sc-if value="{{ pg.doneOpen }}"><div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden;margin-top:8px">
                 <sc-for list="{{ pg.doneTasks }}" as="t">
-                  <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:{{ pg.cols }};gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
+                  <div class="trow" data-row="{{ t.id }}" onClick="{{ t.open }}" style="display:grid;grid-template-columns:{{ pg.cols }};gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
                   <sc-if value="{{ pg.edit }}"><div class="c-check"><input type="checkbox" checked="{{ t.checked }}" onClick="{{ stop }}" onChange="{{ t.onCheck }}" aria-label="{{ t.checkLabel }}" style="accent-color:#2340A8;width:16px;height:16px;margin:0;cursor:pointer"></div></sc-if><div class="c-main" style="min-width:0">
-                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button data-tname="{{ t.id }}" onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
                       <span style="font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }};flex:none">{{ t.category }}</span>
                       <sc-if value="{{ t.hasFiles }}"><span title="{{ t.filesTitle }}" style="font-size:12px;color:#46526F;flex:none;display:inline-flex;gap:2px;align-items:center"><i aria-hidden="true" class="ph ph-paperclip"></i><span class="sr">attachments:</span>{{ t.fileCount }}</span></sc-if>
                       <sc-if value="{{ t.partnerOwned }}"><span style="font-size:12px;padding:1px 6px;border-radius:4px;border:1px solid #A8E4F0;background:#FFFFFF;color:#0F5A66;flex:none;display:inline-flex;gap:4px;align-items:center"><i aria-hidden="true" class="ph ph-link-simple-horizontal"></i>Partner</span></sc-if>
@@ -696,7 +696,7 @@ button.dd{cursor:pointer;font-family:inherit}
                   </div>
                   <div class="c-owner" style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
                   <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
-                  <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
+                  <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" data-tid="{{ t.id }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
                 </div>
                 </sc-for>
               </div></sc-if>
@@ -1084,7 +1084,7 @@ button.dd{cursor:pointer;font-family:inherit}
                 <div onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,170px) 132px;gap:12px;align-items:center;padding:9px 12px 9px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }}" style-hover="background:#F2F6FD">
                   <div style="min-width:0"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E"></i></sc-if><button onClick="{{ t.open }}" style="background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer">{{ t.name }}</button><span style="font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }}">{{ t.category }}</span></div><div style="font-size:13px;color:#56627F">{{ t.sub }}</div></div>
                   <div style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
-                  <select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" disabled="{{ t.disabled }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select>
+                  <select value="{{ t.status }}" data-tid="{{ t.id }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" disabled="{{ t.disabled }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select>
                 </div>
               </sc-for>
             </div>
@@ -1155,7 +1155,7 @@ button.dd{cursor:pointer;font-family:inherit}
                 <div onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) 130px 140px;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFEBE1;cursor:pointer;background:#FFFFFF" style-hover="background:#F6F8FC">
                   <div style="min-width:0"><button onClick="{{ t.open }}" style="background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;font-size:15px;text-align:left;cursor:pointer">{{ t.name }}</button><div style="font-size:13px;color:#56627F">{{ t.timing }}</div></div>
                   <div><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
-                  <select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;min-height:36px"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select>
+                  <select value="{{ t.status }}" data-tid="{{ t.id }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;min-height:36px"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select>
                 </div>
               </sc-for>
             </div>
@@ -1694,6 +1694,37 @@ class Component extends DCLogic {
     const f = field === 'ownerId' ? (x => this.uname(x)) : field === 'due' ? this.m.fmt : field === 'priority' ? (x => x ? 'Flagged' : 'Not flagged') : (x => x || '—');
     this.log({ programId: t.programId, taskId: t.id, field: FIELD_LABEL[field], from: f(t[field]), to: f(val) });
   }
+  // D12: every status change is confirmed with a 6-second toast (Undo restores the old status and logs both changes),
+  // announced through the page's status region, and focus always lands somewhere visible.
+  changeStatus(t, val) {
+    const prev = t.status; if (prev === val) return;
+    const el = document.activeElement;
+    const row = el && el.closest ? el.closest('[data-row]') : null;
+    let plan = null;
+    if (row && el.matches('select[data-tid]')) {
+      const rows = [...document.querySelectorAll('[data-row]')], i = rows.indexOf(row), sec = row.closest('section');
+      plan = { next: rows[i + 1] && rows[i + 1].dataset.row, prev: rows[i - 1] && rows[i - 1].dataset.row, heading: sec && sec.querySelector('h2') ? sec.querySelector('h2').textContent : '' };
+    }
+    this.setTask(t, 'status', val);
+    const word = val === 'Done' ? 'Marked done' : `Marked ${val.toLowerCase()}`;
+    this.flash(`${word}: ${t.name}`, () => this.setTask({ ...t, status: val }, 'status', prev));
+    if (plan) this.restoreFocus(t.id, plan);
+  }
+  restoreFocus(id, plan) {
+    const q = sel => document.querySelector(sel);
+    const attr = v => (window.CSS && CSS.escape ? CSS.escape(v) : v);
+    let tries = 0;
+    const tick = () => {
+      let el = q(`select[data-tid="${attr(id)}"]`);                  // the row is still listed (it may have moved): keep focus on its dropdown
+      if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); return; }
+      if (tries++ < 2) return requestAnimationFrame(tick);          // let the re-render finish before deciding the row left the list
+      el = (plan.next && q(`[data-tname="${attr(plan.next)}"]`)) || (plan.prev && q(`[data-tname="${attr(plan.prev)}"]`));
+      if (!el && plan.heading) { const h = [...document.querySelectorAll('section h2')].find(x => x.textContent === plan.heading); if (h) { h.tabIndex = -1; el = h; } }
+      if (!el) { el = q('#main'); }
+      if (el) { el.focus(); el.scrollIntoView({ block: 'nearest' }); }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(tick));
+  }
   freshWiz() { return { step: 1, name: '', location: '', city: '', state: '', markPastDone: true, typeId: (this.state.db && this.state.db.ProgramTypes[0] || {}).id || 'typ_LTS', day1: this.m.addDays(this.m.today(), 120), partnerOrg: '', pocName: '', pocEmail: '', pocPhone: '', shipping: '', hours: '', instructors: '', driveUrl: '', draft: null, pid: this.m.rid('prg') }; }
   getWiz() { return this.state.wiz || this._fw || (this._fw = this.freshWiz()); }
   setWiz(p) { this.setState({ wiz: { ...this.getWiz(), ...p } }); }
@@ -1842,7 +1873,7 @@ class Component extends DCLogic {
         relColor: !done && d < 0 ? WARN : '#56627F', relWeight: !done && d < 0 ? 700 : 600,
         ownerName: t.ownerId ? (uById[t.ownerId] || {}).name : `Unassigned · ${t.role}`, ownerColor: t.ownerId ? '#2E3A59' : WARN,
         partnerOwned: !!t.partnerOwned, waiting: waiting.length > 0 && !done, waitLabel: `Waiting on ${waiting.length}`, waitTitle: waiting.map(x => x.name).join(', '),
-        open: () => this.setState({ taskId: t.id, note: '' }), onStatus: e => this.setTask(t, 'status', e.target.value), disabled: !can,
+        open: () => this.setState({ taskId: t.id, note: '' }), onStatus: e => this.changeStatus(t, e.target.value), disabled: !can,
       };
     };
     // "What first?": blocked, then work others wait on, then flagged, then oldest. Same order everywhere.
@@ -2596,7 +2627,7 @@ class Component extends DCLogic {
         kicker: `${p.name} · ${m.phaseOf(off)}`, name: t.name, ownerKey: t.id + (t.ownerId || '-'), due: t.due, ownerId: t.ownerId, role: t.role,
         tags: [m.timingLabel(off), t.partnerOwned ? 'Partner-owned' : '', t.manualDate ? 'Date set manually' : '', t.templateId ? '' : 'Added task', (t.supportRoles || []).length ? `With: ${t.supportRoles.join(', ')}` : ''].filter(Boolean),
         lockStatus: !canStatusFor(t), lockPlan: !isManager || !!p.archived,
-        statusOpts: m.STATUSES.map(x => { const on = t.status === x, c = ST[x]; return { weight: on ? 700 : 500, label: x, selected: on, bg: on ? c.bg : 'transparent', fg: on ? c.fg : '#46526F', border: on ? c.bg : '#8792AC', set: () => this.setTask(t, 'status', x) }; }),
+        statusOpts: m.STATUSES.map(x => { const on = t.status === x, c = ST[x]; return { weight: on ? 700 : 500, label: x, selected: on, bg: on ? c.bg : 'transparent', fg: on ? c.fg : '#46526F', border: on ? c.bg : '#8792AC', set: () => this.changeStatus(t, x) }; }),
         onDue: e => e.target.value && this.setTask(t, 'due', e.target.value),
         onOwner: e => this.setTask(t, 'ownerId', e.target.value),
         ownerOpts: users.filter(u => u.active && (u.role !== 'Partner' || u.programId === t.programId)).map(u => ({ id: u.id, label: `${u.name} · ${u.role}` })),
