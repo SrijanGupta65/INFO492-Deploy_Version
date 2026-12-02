@@ -282,6 +282,16 @@ button.dd{cursor:pointer;font-family:inherit}
 .pseg .ptab[aria-selected="true"] .n{color:var(--on-navy)}
 .pseg .ptab:focus-visible{outline-offset:-3px}
 .fsum.showing{font-size:14px;color:#14213D}
+
+/* D6: task panel with a fixed header and footer; only the middle scrolls */
+.dw{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:#FFFFFF;box-shadow:0 24px 48px -12px rgba(20,33,61,.28);z-index:41;display:flex;flex-direction:column;box-sizing:border-box}
+.dw-head{flex:none;padding:18px 22px 12px;border-bottom:1px solid #E7ECF4;background:#FFFFFF}
+.dw-body{flex:1;min-height:0;overflow:auto;padding:16px 22px 24px;display:flex;flex-direction:column;gap:18px}
+.dw-foot{flex:none;padding:12px 22px;border-top:1px solid #E7ECF4;display:flex;justify-content:flex-end;background:#FFFFFF}
+.dw-icon{background:transparent;border:0;color:#46526F;font-size:18px;cursor:pointer;padding:6px;border-radius:6px;line-height:1;min-width:32px;min-height:32px;display:inline-grid;place-items:center}
+.dw-icon:hover{background:#F6F8FC}
+.dw-menu{top:38px;right:0;left:auto;width:230px}
+.dw-saved{font-size:13px;color:#1A6641;margin-top:6px}
 </style>
 </helmet>
 <div class="shell {{ shellCls }}">
@@ -1236,38 +1246,60 @@ button.dd{cursor:pointer;font-family:inherit}
   <!-- TASK DRAWER -->
   <sc-if value="{{ hasTask }}" hint-placeholder-val="{{ false }}">
     <div aria-hidden="true" onClick="{{ closeTask }}" style="position:fixed;inset:0;background:rgba(20,33,61,.45);z-index:40"></div>
-    <aside role="dialog" aria-modal="true" aria-labelledby="drawer-title" style="position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:#FFFFFF;box-shadow:0 24px 48px -12px rgba(20,33,61,.28);z-index:41;overflow:auto;padding:20px 22px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
-        <div style="min-width:0">
-          <div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#56627F">{{ dr.kicker }}</div>
-          <sc-if value="{{ dr.notRenaming }}"><h2 id="drawer-title" style="font-size:19px;margin:4px 0 0;text-wrap:pretty">{{ dr.name }}</h2>
-            <sc-if value="{{ dr.canRename }}"><button onClick="{{ dr.startRename }}" style="background:transparent;border:0;color:#1F3A9E;font-size:13px;cursor:pointer;padding:2px 0;display:inline-flex;gap:4px;align-items:center"><i aria-hidden="true" class="ph ph-pencil-simple"></i>Rename</button></sc-if>
-          </sc-if>
-          <sc-if value="{{ dr.renaming }}">
-            <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
-              <input id="drawer-title" aria-label="Task name" value="{{ dr.renameVal }}" onChange="{{ dr.onRename }}" style="background:#FFFFFF;border:1px solid #2340A8;color:#14213D;border-radius:6px;padding:7px 9px;font-size:16px;font-weight:600">
-              <div style="display:flex;gap:6px"><button onClick="{{ dr.saveRename }}" style="background:#2340A8;border:1px solid #2340A8;color:#FFFFFF;border-radius:6px;padding:4px 12px;font-size:13.5px;cursor:pointer">Save</button><button onClick="{{ dr.cancelRename }}" style="background:transparent;border:1px solid #8792AC;color:#2E3A59;border-radius:6px;padding:4px 12px;font-size:13.5px;cursor:pointer">Cancel</button></div>
+    <aside role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="dw">
+      <header class="dw-head">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+          <div style="min-width:0">
+            <div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#56627F">{{ dr.kicker }}</div>
+            <sc-if value="{{ dr.notRenaming }}"><h2 id="drawer-title" style="font-size:19px;margin:4px 0 0;text-wrap:pretty">{{ dr.name }}</h2>
+              <sc-if value="{{ dr.canRename }}"><button onClick="{{ dr.startRename }}" style="background:transparent;border:0;color:#1F3A9E;font-size:13px;cursor:pointer;padding:2px 0;display:inline-flex;gap:4px;align-items:center"><i aria-hidden="true" class="ph ph-pencil-simple"></i>Rename</button></sc-if>
+            </sc-if>
+            <sc-if value="{{ dr.renaming }}">
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+                <input id="drawer-title" aria-label="Task name" value="{{ dr.renameVal }}" onChange="{{ dr.onRename }}" style="background:#FFFFFF;border:1px solid #2340A8;color:#14213D;border-radius:6px;padding:7px 9px;font-size:16px;font-weight:600">
+                <div style="display:flex;gap:6px"><button onClick="{{ dr.saveRename }}" class="btn primary" style="height:28px">Save</button><button onClick="{{ dr.cancelRename }}" class="btn" style="height:28px">Cancel</button></div>
+              </div>
+            </sc-if>
+            <div style="margin-top:8px"><span class="badge" style="background:{{ dr.badgeBg }};color:{{ dr.badgeFg }}">{{ dr.badge }}</span></div>
+          </div>
+          <div style="display:flex;gap:2px;align-items:center;flex:none;position:relative">
+            <sc-if value="{{ dr.hasMenu }}">
+              <button id="drawer-more" aria-label="More actions" aria-haspopup="menu" aria-expanded="{{ dr.menuOpen }}" onClick="{{ dr.toggleMenu }}" class="dw-icon"><i aria-hidden="true" class="ph ph-dots-three"></i></button>
+              <sc-if value="{{ dr.menuOpen }}"><div class="menu dw-menu" role="menu"><sc-for list="{{ dr.menuItems }}" as="mi"><button role="menuitem" class="mi" onClick="{{ mi.go }}" style="color:{{ mi.color }}"><i aria-hidden="true" class="{{ mi.icon }}"></i>{{ mi.label }}</button></sc-for></div></sc-if>
+            </sc-if>
+            <button id="drawer-close" aria-label="Close task details" onClick="{{ closeTask }}" class="dw-icon"><i aria-hidden="true" class="ph ph-x"></i></button>
+          </div>
+        </div>
+      </header>
+      <div class="dw-body">
+        <div>
+          <div style="font-size:12.5px;color:#56627F;margin-bottom:6px">Status</div>
+          <sc-if value="{{ dr.canStatus }}">
+            <div role="group" aria-label="Status" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
+              <sc-for list="{{ dr.statusOpts }}" as="so"><button onClick="{{ so.set }}" aria-pressed="{{ so.selected }}" style="border:1px solid {{ so.border }};background:{{ so.bg }};color:{{ so.fg }};border-radius:6px;padding:8px 4px;font-size:13px;cursor:pointer;white-space:nowrap;flex:none;font-weight:{{ so.weight }}">{{ so.label }}</button></sc-for>
             </div>
+            <div class="dw-saved" role="status" style="min-height:18px">{{ dr.savedText }}</div>
+          </sc-if>
+          <sc-if value="{{ dr.noStatus }}">
+            <div style="font-size:15px;font-weight:600">{{ dr.statusText }}</div>
+            <div style="font-size:13px;color:#46526F;margin-top:2px">{{ dr.statusReason }}</div>
           </sc-if>
         </div>
-        <button id="drawer-close" aria-label="Close task details" onClick="{{ closeTask }}" style="background:transparent;border:0;color:#46526F;font-size:18px;cursor:pointer;padding:6px;border-radius:6px;white-space:nowrap;flex:none"><i aria-hidden="true" class="ph ph-x"></i></button>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <sc-for list="{{ dr.tags }}" as="tg"><span style="font-size:12px;padding:2px 7px;border-radius:4px;border:1px solid #A9B5CC;color:#2E3A59">{{ tg }}</span></sc-for>
-      </div>
-      <div>
-        <div style="font-size:12.5px;color:#56627F;margin-bottom:6px">Status</div>
-        <div role="group" aria-label="Status" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
-          <sc-for list="{{ dr.statusOpts }}" as="so"><button onClick="{{ so.set }}" aria-pressed="{{ so.selected }}" disabled="{{ dr.lockStatus }}" style="border:1px solid {{ so.border }};background:{{ so.bg }};color:{{ so.fg }};border-radius:6px;padding:6px 4px;font-size:13px;cursor:pointer;white-space:nowrap;flex:none">{{ so.label }}</button></sc-for>
-        </div>
-      </div>
+        <div>
+          <div style="font-size:12.5px;color:#56627F;margin-bottom:4px">Details</div>
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:14.5px">{{ dr.summary }}</span><sc-if value="{{ dr.canEditDetails }}"><button class="btn" style="height:28px" onClick="{{ dr.toggleEdit }}" aria-expanded="{{ dr.editOpen }}">{{ dr.editLabel }}</button></sc-if></div>
+          <sc-if value="{{ dr.editOpen }}"><div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">Due date<input type="date" value="{{ dr.due }}" onChange="{{ dr.onDue }}" disabled="{{ dr.lockPlan }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:6px 8px;font-size:14px"></label>
         <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">Owner · {{ dr.role }}<select key="{{ dr.ownerKey }}" value="{{ dr.ownerId }}" onChange="{{ dr.onOwner }}" disabled="{{ dr.lockPlan }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:6px 8px;font-size:14px"><option value="">Unassigned</option><sc-for list="{{ dr.ownerOpts }}" as="o"><option value="{{ o.id }}">{{ o.label }}</option></sc-for></select></label>
       </div>
-      <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end">
+      <div style="display:grid;grid-template-columns:1fr;gap:12px;align-items:end">
         <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">Activity type<select key="{{ dr.catKey }}" value="{{ dr.category }}" onChange="{{ dr.onCat }}" disabled="{{ dr.lockCat }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:6px 8px;font-size:14px"><sc-for list="{{ dr.cats }}" as="c"><option>{{ c }}</option></sc-for></select></label>
-        <button onClick="{{ dr.togglePrio }}" aria-pressed="{{ dr.priority }}" disabled="{{ dr.lockStatus }}" style="border:1px solid {{ dr.prioBorder }};background:{{ dr.prioBg }};color:{{ dr.prioFg }};border-radius:6px;padding:7px 12px;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap"><i aria-hidden="true" class="{{ dr.prioIcon }}"></i>{{ dr.prioLabel }}</button>
+      </div>
+          </div></sc-if>
+        </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <sc-for list="{{ dr.tags }}" as="tg"><span style="font-size:12px;padding:2px 7px;border-radius:4px;border:1px solid #A9B5CC;color:#2E3A59">{{ tg }}</span></sc-for>
       </div>
       <div style="font-size:13px;color:#56627F;display:flex;gap:6px;align-items:flex-start"><i aria-hidden="true" class="ph ph-envelope-simple" style="margin-top:2px"></i><span>{{ dr.reminder }}</span></div>
       <div>
@@ -1275,6 +1307,8 @@ button.dd{cursor:pointer;font-family:inherit}
         <sc-for list="{{ dr.files }}" as="f"><div style="display:flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid #D5DCE8;border-radius:6px;margin-bottom:4px;font-size:13.5px"><i aria-hidden="true" class="ph ph-paperclip" style="color:#46526F"></i><a href="{{ f.url }}" target="_blank" rel="noopener" style="flex:1;min-width:0;word-break:break-word">{{ f.name }}</a><span style="font-size:12px;color:#56627F;flex:none">{{ f.meta }}</span><sc-if value="{{ dr.canEditFiles }}"><button onClick="{{ f.remove }}" aria-label="{{ f.removeLabel }}" style="background:transparent;border:0;color:#46526F;cursor:pointer;padding:2px 4px;font-size:15px"><i aria-hidden="true" class="ph ph-x"></i></button></sc-if></div></sc-for>
         <sc-for list="{{ dr.links }}" as="l"><div style="display:flex;gap:8px;align-items:center;padding:7px 10px;border:1px solid #D5DCE8;border-radius:6px;margin-bottom:4px;font-size:13.5px"><i aria-hidden="true" class="ph ph-link-simple" style="color:#46526F"></i><a href="{{ l.url }}" target="_blank" rel="noopener" style="flex:1;min-width:0;word-break:break-word">{{ l.title }}</a><sc-if value="{{ dr.canEditFiles }}"><button onClick="{{ l.remove }}" aria-label="{{ l.removeLabel }}" style="background:transparent;border:0;color:#46526F;cursor:pointer;padding:2px 4px;font-size:15px"><i aria-hidden="true" class="ph ph-x"></i></button></sc-if></div></sc-for>
         <sc-if value="{{ dr.noFiles }}"><div style="font-size:13px;color:#56627F;margin-bottom:6px">Nothing attached yet.</div></sc-if>
+        <sc-if value="{{ dr.canEditFiles }}"><button class="btn" style="height:28px;margin-top:4px" onClick="{{ dr.toggleFiles }}" aria-expanded="{{ dr.filesOpen }}">{{ dr.filesLabel }}</button></sc-if>
+        <sc-if value="{{ dr.filesOpen }}">
         <sc-if value="{{ dr.canEditFiles }}">
           <label style="display:inline-flex;gap:6px;align-items:center;margin-top:4px;background:#FFFFFF;border:1px solid #2340A8;color:#1F3A9E;border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;opacity:{{ dr.uploadOpacity }}"><i aria-hidden="true" class="ph ph-upload-simple"></i>{{ dr.uploadLabel }}<input type="file" onChange="{{ dr.onFile }}" disabled="{{ dr.uploading }}" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.png,.jpg,.jpeg,.gif,.heic" style="position:absolute;width:1px;height:1px;opacity:0"></label>
           <span style="font-size:12px;color:#56627F;margin-left:6px">PDFs, documents or images, up to 3 MB</span>
@@ -1283,6 +1317,8 @@ button.dd{cursor:pointer;font-family:inherit}
             <input aria-label="Link address" type="url" value="{{ dr.linkUrl }}" onChange="{{ dr.onLinkUrl }}" placeholder="https://drive.google.com/…" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:6px 8px;font-size:13.5px">
             <button onClick="{{ dr.addLink }}" disabled="{{ dr.linkInvalid }}" style="background:transparent;border:1px solid #2340A8;color:#1F3A9E;border-radius:6px;padding:5px 10px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap">Add link</button>
           </div>
+        </sc-if>
+
         </sc-if>
       </div>
       <sc-if value="{{ dr.hasDeps }}">
@@ -1307,8 +1343,11 @@ button.dd{cursor:pointer;font-family:inherit}
         <div>
           <div style="font-size:12.5px;color:#56627F;margin-bottom:6px">History</div>
           <sc-for list="{{ dr.log }}" as="h"><div style="font-size:13px;padding:5px 0;border-bottom:1px solid #E7ECF4;color:#46526F"><span style="color:#56627F">{{ h.when }} · {{ h.who }}</span> — {{ h.what }} {{ h.change }}</div></sc-for>
+          <sc-if value="{{ dr.logMore }}"><button class="linkbtn" style="font-size:13px;margin-top:6px" onClick="{{ dr.toggleHist }}">{{ dr.logMoreLabel }}</button></sc-if>
         </div>
       </sc-if>
+      </div>
+      <footer class="dw-foot"><button id="drawer-close-bottom" class="btn" onClick="{{ closeTask }}">Close</button></footer>
     </aside>
   </sc-if>
 
@@ -1508,7 +1547,7 @@ class Component extends DCLogic {
     this.setState({ ready: true, db, ...ui, ...pref });
     this._kd = () => { this._kbd = true; }; this._pd = () => { this._kbd = false; };
     window.addEventListener('keydown', this._kd, true); window.addEventListener('pointerdown', this._pd, true);
-    this._onKey = e => { if (e.key !== 'Escape') return; if (this.state.dd || this.state.pgMore) this.setState({ dd: null, pgMore: false }); else if (this.state.navOpen) { this.setState({ navOpen: false }); document.querySelector('#nmu-nav .nav-expand')?.focus(); } else if (this.state.tplEdit) this.setState({ tplEdit: null }); else if (this.state.resched) this.setState({ resched: null }); else if (this.state.calSub) this.setState({ calSub: false }); else if (this.state.taskId) this.setState({ taskId: null }); };
+    this._onKey = e => { if (e.key !== 'Escape') return; if (this.state.dd || this.state.pgMore) this.setState({ dd: null, pgMore: false }); else if (this.state.navOpen) { this.setState({ navOpen: false }); document.querySelector('#nmu-nav .nav-expand')?.focus(); } else if (this.state.tplEdit) this.setState({ tplEdit: null }); else if (this.state.resched) this.setState({ resched: null }); else if (this.state.calSub) this.setState({ calSub: false }); else if (this.state.taskId && this.state.dwr && this.state.dwr.menu) this.setState(st => ({ dwr: { ...st.dwr, menu: false } })); else if (this.state.taskId) this.setState({ taskId: null }); };
     window.addEventListener('keydown', this._onKey);
   }
   componentWillUnmount() { window.removeEventListener('keydown', this._onKey); window.removeEventListener('keydown', this._kd, true); window.removeEventListener('pointerdown', this._pd, true); }
@@ -1617,7 +1656,7 @@ class Component extends DCLogic {
     if (this._reloading) this._recent.push({ table, id, p });
     this.setState(s => ({ db: { ...s.db, [table]: s.db[table].map(r => r.id === id ? { ...r, ...p } : r) } }));
   }
-  patch(table, id, p) { this.local(table, id, p); this.api.update(table, id, p).catch(e => this.fail(e)); }
+  patch(table, id, p) { this.local(table, id, p); return this.api.update(table, id, p).then(() => true, e => { this.fail(e); return false; }); }
   patchMany(table, list) {
     const mp = Object.fromEntries(list.map(x => [x.id, x.patch]));
     if (this._reloading) list.forEach(x => this._recent.push({ table, id: x.id, p: x.patch }));
@@ -1647,7 +1686,11 @@ class Component extends DCLogic {
   setTask(t, field, val) {
     if (t[field] === val) return;
     const p = { [field]: val }; if (field === 'due') p.manualDate = true; if (field === 'status') p.doneOn = val === 'Done' ? this.m.today() : '';
-    this.patch('Tasks', t.id, p);
+    const saving = this.patch('Tasks', t.id, p);
+    if (field === 'status') {
+      const mark = this._savedMark = {}; this.setState({ saved: { id: t.id, text: 'Saving…' } });
+      saving.then(ok => { if (ok && mark === this._savedMark) this.setState({ saved: { id: t.id, text: `Saved: ${val}` } }); });
+    }
     const f = field === 'ownerId' ? (x => this.uname(x)) : field === 'due' ? this.m.fmt : field === 'priority' ? (x => x ? 'Flagged' : 'Not flagged') : (x => x || '—');
     this.log({ programId: t.programId, taskId: t.id, field: FIELD_LABEL[field], from: f(t[field]), to: f(val) });
   }
@@ -2509,7 +2552,22 @@ class Component extends DCLogic {
       const owner = uById[t.ownerId];
       const lockFiles = !!p.archived || (isPartner && !(t.partnerOwned && t.programId === me.programId));
       const ld = s.linkDraft || { title: '', url: '' };
+      const dw = s.dwr && s.dwr.id === t.id ? s.dwr : {};
+      const setDw = q => this.setState(st => ({ dwr: { ...(st.dwr && st.dwr.id === t.id ? st.dwr : { id: t.id }), ...q } }));
+      const stOk = canStatusFor(t), st0 = ST[t.status] || ST['Not started'], dLate = m.diffDays(t.due, t0);
+      const ownerNm = owner ? owner.name : 'Unassigned';
+      const allLog = db.ChangeLog.filter(l => l.taskId === t.id).sort((a, b) => a.at < b.at ? 1 : -1).map(l => this.logVM(l, uById, tById, pById));
       out.dr = {
+        badge: t.status === 'Done' ? `Done${t.doneOn ? ' · ' + m.fmt(t.doneOn) : ''}` : `${t.status}${dLate < 0 ? ` · ${-dLate}d overdue` : ''}`, badgeBg: st0.bg, badgeFg: st0.fg,
+        canStatus: stOk, noStatus: !stOk, statusText: t.status,
+        statusReason: p.archived ? 'This program is archived, so its tasks are read-only.' : isPartner ? 'Only NMU staff and the partner contact for this task can change this status.' : `Only ${t.ownerId ? ownerNm : 'the task owner'}, Admins and Program Managers can change this status.`,
+        summary: `Due ${m.fmt(t.due)} · ${ownerNm} · ${t.category || 'No activity type'}`,
+        canEditDetails: isManager && !p.archived, editOpen: !!dw.edit, editLabel: dw.edit ? 'Done editing' : 'Edit details', toggleEdit: () => setDw({ edit: !dw.edit }),
+        filesOpen: !!dw.files, filesLabel: dw.files ? 'Hide' : 'Add file or link', toggleFiles: () => setDw({ files: !dw.files }),
+        hasMenu: stOk, menuOpen: !!dw.menu, toggleMenu: () => setDw({ menu: !dw.menu }),
+        menuItems: [{ label: t.priority ? 'Remove priority flag' : 'Flag as priority', icon: t.priority ? 'ph-fill ph-flag' : 'ph ph-flag', color: '#14213D', go: () => { setDw({ menu: false }); this.setTask(t, 'priority', !t.priority); } }],
+        savedText: s.saved && s.saved.id === t.id ? s.saved.text : '',
+        log: dw.hist ? allLog : allLog.slice(0, 3), logMore: allLog.length > 3, logMoreLabel: dw.hist ? 'Show fewer' : `Show all ${allLog.length}`, toggleHist: () => setDw({ hist: !dw.hist }),
         canRename: isManager && !p.archived, renaming: s.rename !== null && s.rename !== undefined, notRenaming: s.rename === null || s.rename === undefined, renameVal: s.rename || '',
         startRename: () => this.setState({ rename: t.name }), onRename: e => this.setState({ rename: e.target.value }), cancelRename: () => this.setState({ rename: null }),
         saveRename: () => { const v = (this.state.rename || '').trim(); if (v && v !== t.name) this.setTask(t, 'name', v); this.setState({ rename: null }); },
@@ -2538,7 +2596,7 @@ class Component extends DCLogic {
         kicker: `${p.name} · ${m.phaseOf(off)}`, name: t.name, ownerKey: t.id + (t.ownerId || '-'), due: t.due, ownerId: t.ownerId, role: t.role,
         tags: [m.timingLabel(off), t.partnerOwned ? 'Partner-owned' : '', t.manualDate ? 'Date set manually' : '', t.templateId ? '' : 'Added task', (t.supportRoles || []).length ? `With: ${t.supportRoles.join(', ')}` : ''].filter(Boolean),
         lockStatus: !canStatusFor(t), lockPlan: !isManager || !!p.archived,
-        statusOpts: m.STATUSES.map(x => { const on = t.status === x, c = ST[x]; return { label: x, selected: on, bg: on ? c.bg : 'transparent', fg: on ? c.fg : '#46526F', border: on ? c.bg : '#8792AC', set: () => this.setTask(t, 'status', x) }; }),
+        statusOpts: m.STATUSES.map(x => { const on = t.status === x, c = ST[x]; return { weight: on ? 700 : 500, label: x, selected: on, bg: on ? c.bg : 'transparent', fg: on ? c.fg : '#46526F', border: on ? c.bg : '#8792AC', set: () => this.setTask(t, 'status', x) }; }),
         onDue: e => e.target.value && this.setTask(t, 'due', e.target.value),
         onOwner: e => this.setTask(t, 'ownerId', e.target.value),
         ownerOpts: users.filter(u => u.active && (u.role !== 'Partner' || u.programId === t.programId)).map(u => ({ id: u.id, label: `${u.name} · ${u.role}` })),
@@ -2546,10 +2604,9 @@ class Component extends DCLogic {
         deps: (t.dependsOn || []).map(id => tById[id]).filter(Boolean).map(d => ({ name: d.name, status: d.status, bg: ST[d.status].bg, fg: ST[d.status].fg, open: () => this.setState({ taskId: d.id, rename: null }) })),
         blocks: tasks.filter(x => (x.dependsOn || []).includes(t.id)).map(d => ({ name: d.name, dueLabel: m.fmt(d.due), open: () => this.setState({ taskId: d.id, rename: null }) })),
         notes: (t.notes || '').split('\n').filter(Boolean),
-        log: db.ChangeLog.filter(l => l.taskId === t.id).sort((a, b) => a.at < b.at ? 1 : -1).map(l => this.logVM(l, uById, tById, pById)),
       };
       out.dr.hasFiles = out.dr.files.length > 0; out.dr.hasLinks = out.dr.links.length > 0; out.dr.noFiles = !out.dr.hasFiles && !out.dr.hasLinks;
-      out.dr.hasDeps = out.dr.deps.length > 0; out.dr.hasBlocks = out.dr.blocks.length > 0; out.dr.hasLog = out.dr.log.length > 0;
+      out.dr.hasDeps = out.dr.deps.length > 0; out.dr.hasBlocks = out.dr.blocks.length > 0; out.dr.hasLog = allLog.length > 0;
       out.addNote = () => {
         const txt = this.state.note.trim(); if (!txt) return;
         const line = `[${m.fmt(t0)} · ${me.name}] ${txt}`;
