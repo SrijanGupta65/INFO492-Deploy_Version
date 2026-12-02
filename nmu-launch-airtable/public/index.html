@@ -1602,7 +1602,7 @@ const whenText = o => {
 };
 
 class Component extends DCLogic {
-  state = { ready: false, db: null, myProgram: 'all', tplOpen: {}, tplQuery: '', tplDay1: null, tplEdit: null, tplShowOther: false, expanded: {}, myLimit: 10, myGroupOpen: {}, mySortBy: {}, delAsk: null, tplMenu: null, phaseOpen: {}, timelineAll: {}, view: 'mytasks', userId: 'usr_jordan', navOpen: false, navKeep: false, myOverview: false, pgOverview: false, pgMore: false, dd: null, stateQ: '', histOpen: {}, histKind: 'all', grpClosed: {}, grpMore: {}, progStates: [], progView: 'runway', progGroup: 'state', myWhen: 'any', myFrom: '', myTo: '', tlWhen: null, tlFrom: '', tlTo: '', tlScope: null, calScope: 'open', programId: null, tab: 'timeline', taskId: null, myScope: 'open', histProgram: 'all', tplType: 'typ_SSS', wiz: null, resched: null, siteDraft: null, addTask: null, newUser: { name: '', email: '', role: 'Program Assistant' }, note: '', toast: '',
+  state = { ready: false, db: null, myProgram: 'all', tplOpen: {}, tplQuery: '', tplDay1: null, tplEdit: null, tplShowOther: false, expanded: {}, myLimit: 10, phaseMore: {}, myGroupOpen: {}, mySortBy: {}, delAsk: null, tplMenu: null, phaseOpen: {}, timelineAll: {}, view: 'mytasks', userId: 'usr_jordan', navOpen: false, navKeep: false, myOverview: false, pgOverview: false, pgMore: false, dd: null, stateQ: '', histOpen: {}, histKind: 'all', grpClosed: {}, grpMore: {}, progStates: [], progView: 'runway', progGroup: 'state', myWhen: 'any', myFrom: '', myTo: '', tlWhen: null, tlFrom: '', tlTo: '', tlScope: null, calScope: 'open', programId: null, tab: 'timeline', taskId: null, myScope: 'open', histProgram: 'all', tplType: 'typ_SSS', wiz: null, resched: null, siteDraft: null, addTask: null, newUser: { name: '', email: '', role: 'Program Assistant' }, note: '', toast: '',
     myCat: 'all', myFocus: null, progTab: 'active', progType: 'all', progCity: 'all', progDate: 'any', progFrom: '', progTo: '', progSort: 'day1', progQuery: '',
     tlCat: 'all', sel: {}, bulkShift: 7, calMonth: null, calMine: null, calProgram: 'all', calCat: 'all', calDay: null, calSub: false,
     rename: null, linkDraft: { title: '', url: '' }, uploading: false, backfilling: false };
@@ -2266,9 +2266,10 @@ class Component extends DCLogic {
         const list = later.filter(x => ph.test(m.diffDays(x.due, p.day1)));
         if (!list.length) return;
         const key = p.id + '|' + ph.label, open = s.phaseOpen[key] ?? true;
-        if (open) list.forEach(x => visibleIds.push(x.id));
-        const od = 0;
-        groups.push({ big: false, small: true, open, chevron: open ? 'ph ph-caret-down' : 'ph ph-caret-right', label: ph.label, note: plural(list.length, 'open task'), tasks: open ? withSel(list) : [], hasMore: false, toggle: () => this.setState({ phaseOpen: { ...this.state.phaseOpen, [key]: !open } }) });
+        // D5/E10: ten rows per phase at a time.
+        const cap = 10 + ((s.phaseMore || {})[key] || 0), shown = list.slice(0, cap), rest = list.length - shown.length;
+        if (open) shown.forEach(x => visibleIds.push(x.id));
+        groups.push({ big: false, small: true, open, chevron: open ? 'ph ph-caret-down' : 'ph ph-caret-right', label: ph.label, note: open && rest > 0 ? `Showing ${shown.length} of ${plural(list.length, 'open task')}` : plural(list.length, 'open task'), tasks: open ? withSel(shown) : [], hasMore: open && rest > 0, moreLabel: `Show ${Math.min(10, rest)} more`, showMore: () => this.setState({ phaseMore: { ...(this.state.phaseMore || {}), [key]: ((this.state.phaseMore || {})[key] || 0) + 10 } }), toggle: () => this.setState({ phaseOpen: { ...this.state.phaseOpen, [key]: !open } }) });
       });
       const doneOpen = !!s.expanded['done:' + p.id];
       if (doneOpen) doneC.forEach(x => visibleIds.push(x.id));
