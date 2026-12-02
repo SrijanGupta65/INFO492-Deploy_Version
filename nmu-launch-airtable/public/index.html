@@ -314,6 +314,8 @@ button.dd{cursor:pointer;font-family:inherit}
 .rolelist .ri-r{font-size:12.5px;color:#46526F;font-weight:400}
 .rolelist :focus-visible,.nav .rolelist :focus-visible{outline:2px solid var(--navy)!important}
 .nav:not(.open):not(.keep) .nav-group{display:none}
+.gfold{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:2px 4px 2px 0;cursor:pointer;color:inherit;font:inherit}
+.gfold:hover h2{text-decoration:underline}
 </style>
 </helmet>
 <div class="shell {{ shellCls }}">
@@ -420,8 +422,8 @@ button.dd{cursor:pointer;font-family:inherit}
         </sc-if>
         <sc-for list="{{ my.groups }}" as="g" hint-placeholder-count="2">
           <section style="margin-bottom:28px">
-            <div class="ghead"><h2 class="sec-h" style="color:{{ g.color }}">{{ g.label }}</h2><span class="sec-note">{{ g.note }}</span></div>
-            <div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden">
+            <div class="ghead"><sc-if value="{{ g.canFold }}"><button class="gfold" onClick="{{ g.toggle }}" aria-expanded="{{ g.open }}" aria-label="{{ g.foldAria }}"><i aria-hidden="true" class="{{ g.chevron }}"></i><h2 class="sec-h" style="color:{{ g.color }};margin:0">{{ g.label }}</h2></button></sc-if><sc-if value="{{ g.noFold }}"><h2 class="sec-h" style="color:{{ g.color }}">{{ g.label }}</h2></sc-if><span class="sec-note">{{ g.note }}</span></div>
+            <sc-if value="{{ g.hasRows }}"><div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden">
               <sc-for list="{{ g.tasks }}" as="t" hint-placeholder-count="3">
                 <div class="trow" data-row="{{ t.id }}" onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 112px 132px;gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
                   <div class="c-main" style="min-width:0">
@@ -438,10 +440,10 @@ button.dd{cursor:pointer;font-family:inherit}
                   <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" data-tid="{{ t.id }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
                 </div>
               </sc-for>
-            </div>
-            <sc-if value="{{ g.hasMore }}"><button onClick="{{ g.showMore }}" class="linkbtn" style="margin-top:8px;font-size:13.5px">{{ g.moreLabel }}</button></sc-if>
+            </div></sc-if>
           </section>
         </sc-for>
+        <sc-if value="{{ my.hasMoreRows }}"><div style="display:flex;align-items:center;gap:12px;margin:-8px 0 24px"><button class="btn" onClick="{{ my.showMoreRows }}">{{ my.moreRowsLabel }}</button><span style="font-size:13px;color:#56627F">{{ my.rowsNote }}</span></div></sc-if>
         <sc-if value="{{ my.hasLater }}"><button class="btn" onClick="{{ my.toggleLater }}" aria-expanded="{{ my.showLater }}" style="margin-bottom:20px"><i aria-hidden="true" class="{{ my.laterIcon }}"></i>{{ my.laterLabel }}</button></sc-if>
         <sc-if value="{{ my.hasDone }}">
           <section style="margin-bottom:24px">
@@ -1558,7 +1560,7 @@ const whenText = o => {
 };
 
 class Component extends DCLogic {
-  state = { ready: false, db: null, myProgram: 'all', tplOpen: {}, tplQuery: '', tplDay1: null, tplEdit: null, tplShowOther: false, expanded: {}, phaseOpen: {}, timelineAll: {}, view: 'mytasks', userId: 'usr_jordan', navOpen: false, navKeep: false, myOverview: false, pgOverview: false, pgMore: false, dd: null, stateQ: '', histOpen: {}, histKind: 'all', grpClosed: {}, grpMore: {}, progStates: [], progView: 'runway', progGroup: 'state', myWhen: 'any', myFrom: '', myTo: '', tlWhen: null, tlFrom: '', tlTo: '', tlScope: null, calScope: 'open', programId: null, tab: 'timeline', taskId: null, myScope: 'open', histProgram: 'all', tplType: 'typ_SSS', wiz: null, resched: null, siteDraft: null, addTask: null, newUser: { name: '', email: '', role: 'Program Assistant' }, note: '', toast: '',
+  state = { ready: false, db: null, myProgram: 'all', tplOpen: {}, tplQuery: '', tplDay1: null, tplEdit: null, tplShowOther: false, expanded: {}, myLimit: 10, myGroupOpen: {}, phaseOpen: {}, timelineAll: {}, view: 'mytasks', userId: 'usr_jordan', navOpen: false, navKeep: false, myOverview: false, pgOverview: false, pgMore: false, dd: null, stateQ: '', histOpen: {}, histKind: 'all', grpClosed: {}, grpMore: {}, progStates: [], progView: 'runway', progGroup: 'state', myWhen: 'any', myFrom: '', myTo: '', tlWhen: null, tlFrom: '', tlTo: '', tlScope: null, calScope: 'open', programId: null, tab: 'timeline', taskId: null, myScope: 'open', histProgram: 'all', tplType: 'typ_SSS', wiz: null, resched: null, siteDraft: null, addTask: null, newUser: { name: '', email: '', role: 'Program Assistant' }, note: '', toast: '',
     myCat: 'all', myFocus: null, progTab: 'active', progType: 'all', progCity: 'all', progDate: 'any', progFrom: '', progTo: '', progSort: 'day1', progQuery: '',
     tlCat: 'all', sel: {}, bulkShift: 7, calMonth: null, calMine: null, calProgram: 'all', calCat: 'all', calDay: null, calSub: false,
     rename: null, linkDraft: { title: '', url: '' }, uploading: false, backfilling: false };
@@ -1599,10 +1601,10 @@ class Component extends DCLogic {
   }
   componentDidUpdate(pp, ps) {
     if (!this.state.ready) return;
-    const { view, userId, programId, tab, myProgram, progTab, progSort, navKeep, myOverview, pgOverview, progView, progGroup } = this.state;
+    const { view, userId, programId, tab, myProgram, progTab, progSort, myGroupOpen, navKeep, myOverview, pgOverview, progView, progGroup } = this.state;
     try {
       localStorage.setItem('nmu-launch-ui-v2', JSON.stringify({ view, userId, programId, tab, myProgram, progTab, progSort }));
-      localStorage.setItem('nmu-launch-prefs', JSON.stringify({ navKeep, myOverview, pgOverview, progView, progGroup }));
+      localStorage.setItem('nmu-launch-prefs', JSON.stringify({ myGroupOpen, navKeep, myOverview, pgOverview, progView, progGroup }));
     } catch (e) { }
   }
   go(view, extra = {}) { this.setState({ view, dd: null, pgMore: false, taskId: null, tplEdit: null, siteDraft: null, addTask: null, sel: {}, calSub: false, rename: null, ...extra }); window.scrollTo(0, 0); setTimeout(() => document.getElementById('main')?.focus({ preventScroll: true }), 0); }
@@ -1985,16 +1987,31 @@ class Component extends DCLogic {
       const autoLater = W.when !== 'any';
       const showLater = autoLater || !!s.expanded.__later, cutoff = m.fmt(m.addDays(t0, 30));
       const longDay = d => m.parse(d).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-      const groups = [
+      const groupsAll = [
         { label: 'Overdue', color: '#8A4600', tasks: overdue, note: `${plural(overdue.length, 'task')} · blocked first, then work others are waiting on, then oldest`, capped: true },
         { label: 'Today', tasks: todayL, note: longDay(t0) },
         { label: 'Later this week', tasks: weekL, note: plural(weekL.length, 'task') },
         { label: 'Later this month', tasks: monthL, note: plural(monthL.length, 'task') },
         ...(showLater ? [{ label: `After ${cutoff}`, tasks: laterT, note: plural(laterT.length, 'task') }] : []),
-      ].filter(g => g.tasks.length).map(g => {
-        const cap = g.capped && !s.expanded[g.label] && g.tasks.length > 12;
-        return { ...g, color: g.color || '#14213D', tasks: cap ? g.tasks.slice(0, 12) : g.tasks, hasMore: cap, moreLabel: `Show ${g.tasks.length - 12} more overdue`, showMore: () => this.setState({ expanded: { ...this.state.expanded, [g.label]: true } }) };
+      ].filter(g => g.tasks.length);
+      // D5/E10: ten rows at a time; groups fold with their counts; Overdue is never folded.
+      const myLimit = s.myLimit || 10;
+      let budget = myLimit, hiddenRows = 0;
+      const groupsFull = groupsAll.map(g => {
+        const canFold = g.label !== 'Overdue';
+        const open = canFold ? (s.myGroupOpen || {})[g.label] !== false : true;
+        const take = open ? Math.min(budget, g.tasks.length) : 0;
+        budget -= take;
+        if (open) hiddenRows += g.tasks.length - take;
+        const rows = g.tasks.slice(0, take);
+        const hiddenHere = open && take < g.tasks.length;
+        return { ...g, color: g.color || '#14213D', tasks: rows, hasRows: rows.length > 0, canFold, noFold: !canFold, open, chevron: open ? 'ph ph-caret-down' : 'ph ph-caret-right',
+          foldAria: `${g.label}, ${plural(g.tasks.length, 'task')}, ${open ? 'collapse' : 'expand'}`,
+          toggle: () => this.setState({ myGroupOpen: { ...(this.state.myGroupOpen || {}), [g.label]: !open } }),
+          note: !open ? `${plural(g.tasks.length, 'task')} · folded` : hiddenHere ? `${rows.length} of ${g.tasks.length} shown` : g.note };
       });
+      const groups = groupsFull;
+      const rowsShown = groups.reduce((n, g) => n + g.tasks.length, 0);
       const openCount = id => mineAll.filter(t => t.status !== 'Done' && (id === 'all' || t.programId === id)).length;
       const odCount = id => mineAll.filter(t => t.status !== 'Done' && t.due < t0 && (id === 'all' || t.programId === id)).length;
       // Program tabs: All programs, then pinned programs where this person has tasks; the rest in "More programs".
@@ -2002,7 +2019,7 @@ class Component extends DCLogic {
       const tabIds = ['all', ...pinnedMine, ...(pf !== 'all' && !pinnedMine.includes(pf) ? [pf] : [])];
       const tabs = tabIds.map(id => {
         const od = odCount(id), n = openCount(id), label = id === 'all' ? 'All programs' : pById[id].name;
-        return { label, pinned: id !== 'all' && !!pById[id].pinned, count: `${n} open`, hasLate: od > 0, lateLabel: `${od} late`, selected: pf === id, aria: `${label}: ${n} open${od ? `, ${od} late` : ''}`, go: () => this.setState({ myProgram: id, expanded: {} }) };
+        return { label, pinned: id !== 'all' && !!pById[id].pinned, count: `${n} open`, hasLate: od > 0, lateLabel: `${od} late`, selected: pf === id, aria: `${label}: ${n} open${od ? `, ${od} late` : ''}`, go: () => this.setState({ myProgram: id, expanded: {}, myLimit: 10 }) };
       });
       const moreIds = myProgIds.filter(id => !tabIds.includes(id)).sort((a, b) => openCount(b) - openCount(a));
       const soon = myProgIds.map(id => pById[id]).filter(p => p.day1 && m.diffDays(p.day1, t0) >= -4).sort((a, b) => a.day1 < b.day1 ? -1 : 1);
@@ -2012,7 +2029,7 @@ class Component extends DCLogic {
       const nWeek = open.filter(x => x.d >= 0 && x.d <= 7).length, nToday = open.filter(x => x.d === 0).length;
       const nBlocked = open.filter(x => x.blocked).length, nFlag = open.filter(x => x.priority).length;
       const oldest = overdue.slice().sort((a, b) => a.d - b.d)[0];
-      const shownN = overdue.length + todayL.length + weekL.length + monthL.length + (showLater ? laterT.length : 0) + doneL.length;
+      const shownN = rowsShown + doneL.length;
       const progLabel = pf === 'all' ? 'all programs' : pById[pf].name;
       const canClear = W.when !== 'any' || scope !== 'open' || cf !== 'all';
       const overview = !!s.myOverview;
@@ -2028,13 +2045,13 @@ class Component extends DCLogic {
         tabs, hasMore: moreIds.length > 0, moreOpts: moreIds.map(id => ({ id, label: `${pById[id].name} · ${openCount(id)} open` })), moreVal: '', moreKey: 'mp' + pf, moreCls: moreIds.includes(pf) ? 'on' : '',
         onMore: e => e.target.value && this.setState({ myProgram: e.target.value, expanded: {} }),
         ...W, scopes: scopeSeg(scope, k => this.setState({ myScope: k })),
-        cats: catChips(byProg.filter(t => t.status !== 'Done'), cf, k => this.setState({ myCat: k, expanded: {} })),
+        cats: catChips(byProg.filter(t => t.status !== 'Done'), cf, k => this.setState({ myCat: k, expanded: {}, myLimit: 10 })),
         showName: pf === 'all' ? 'All programs' : `${pById[pf].name} only`,
         showRest: `${(() => { const nShownOpen = shownN - doneL.length; return scope === 'all' ? plural(shownN, 'task') : nShownOpen < open.length ? `${nShownOpen} of ${open.length} open tasks` : plural(nShownOpen, 'open task'); })()}${cf !== 'all' ? ` (${cf})` : ''} · ${whenLabelOf(W.when, W.from, W.to)}${W.when !== 'any' && overdue.length ? ' · overdue work always included' : ''}${scope === 'all' ? ' · finished tasks included' : ''}`,
         showAll: () => this.setState({ myProgram: 'all', expanded: {} }),
         canClear, clear: () => this.setState({ myWhen: 'any', myFrom: '', myTo: '', myScope: 'open', myCat: 'all', expanded: {} }),
         filtered: pf !== 'all' && access.includes('programs'), filterName: pf !== 'all' ? pById[pf].name : '', openProgram: () => this.go('program', { programId: pf, tab: 'timeline' }),
-        groups, empty: !groups.length && !doneL.length,
+        groups, empty: !groups.length && !doneL.length, hasMoreRows: hiddenRows > 0, showMoreRows: () => this.setState({ myLimit: myLimit + 10 }), moreRowsLabel: `Show ${Math.min(10, hiddenRows)} more`, rowsNote: `${hiddenRows} more not shown`,
         emptyText: (() => { const next = open.filter(x => x.d > 0).sort((a, b) => a.d - b.d)[0]; return next ? `Nothing due ${W.when === 'any' ? 'in the next 30 days' : whenLabelOf(W.when, W.from, W.to)}. Your next task is ${shortDate(next.due)}.` : cf !== 'all' ? `No open ${cf} tasks assigned to you.` : 'Nothing is assigned to you right now.'; })(),
         hasLater: laterT.length > 0 && !autoLater, showLater, laterIcon: showLater ? 'ph ph-caret-up' : 'ph ph-caret-down',
         laterLabel: showLater ? `Hide tasks due after ${cutoff}` : `Show ${plural(laterT.length, 'more task')} due after ${cutoff}`,
