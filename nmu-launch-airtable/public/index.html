@@ -314,6 +314,11 @@ button.dd{cursor:pointer;font-family:inherit}
 .rolelist .ri-r{font-size:12.5px;color:#46526F;font-weight:400}
 .rolelist :focus-visible,.nav .rolelist :focus-visible{outline:2px solid var(--navy)!important}
 .nav:not(.open):not(.keep) .nav-group{display:none}
+.wz-head{margin:8px 0 22px;max-width:720px}.wz-step{font-size:13.5px;font-weight:600;color:#243084;margin-bottom:8px}.wz-bar{height:6px;border-radius:3px;background:#E1E4EC;overflow:hidden}.wz-fill{height:100%;background:#243084;border-radius:3px;transition:width .25s}
+.wz-q{font-family:var(--serif);font-size:24px;margin:0 0 16px;color:#14213D}
+.wz-sum{border:1px solid #E1E4EC;border-radius:10px;background:#fff;margin-bottom:22px;max-width:720px}.wz-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid #EEF1F6;font-size:14px}.wz-row:last-child{border-bottom:0}.wz-row .k{color:#56627F}.wz-row .v{overflow-wrap:anywhere}
+.wz-bottom{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;margin:28px -32px 0;padding:12px 32px;background:rgba(251,248,241,.96);border-top:1px solid #E1E4EC;z-index:5}
+@media (max-width:600px){.wz-bottom{margin:28px -16px 0;padding:12px 16px}.wz-row{grid-template-columns:90px minmax(0,1fr) auto}}
 .gfold{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:2px 4px 2px 0;cursor:pointer;color:inherit;font:inherit}
 .gfold:hover h2{text-decoration:underline}
 </style>
@@ -809,26 +814,28 @@ button.dd{cursor:pointer;font-family:inherit}
       <div class="page page-std" data-screen-label="New Program" style="padding:28px 32px 60px">
         <div class="eyebrow">New program</div>
         <h1 class="serif-h1">Set up a new program.</h1>
-        <p class="mission" style="margin-bottom:20px">Pick a Day 1 and a template. We'll build the whole checklist from there.</p>
-        <div style="display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap">
-          <sc-for list="{{ w.steps }}" as="st">
-            <div style="display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:20px;border:1px solid {{ st.border }};color:{{ st.fg }};font-size:13.5px"><span style="width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:{{ st.dotBg }};color:{{ st.dotFg }}">{{ st.n }}</span>{{ st.label }}</div>
-          </sc-for>
-        </div>
+        <div class="wz-head" role="group" aria-label="Progress"><div class="wz-step">Step {{ w.step }} of 5 · {{ w.stepLabel }}</div><div class="wz-bar" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{ w.step }}" aria-label="Step {{ w.step }} of 5"><div class="wz-fill" style="width:{{ w.pct }}%"></div></div></div>
 
         <sc-if value="{{ w.is1 }}">
-         <div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start" class="wiz-grid">
-          <div style="min-width:0">
-          <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr);gap:12px;margin-bottom:22px">
-            <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">Program name<input value="{{ w.name }}" onChange="{{ w.on.name }}" placeholder="e.g. WSU Swim Safely Series" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:15px"></label>
-            <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">Location<input value="{{ w.location }}" onChange="{{ w.on.location }}" placeholder="Pool, city, state" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:15px"></label>
-            <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">Day 1 (start date)<input type="date" min="{{ w.minDay1 }}" value="{{ w.day1 }}" onChange="{{ w.on.day1 }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:7px 10px;font-size:15px"></label>
-          </div>
-          <div style="display:grid;grid-template-columns:minmax(0,2fr) 140px minmax(0,2fr);gap:12px;margin:-10px 0 22px">
+          <h2 class="wz-q">Which program is this, and where is it?</h2>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:720px" class="wz-two">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F;grid-column:1/-1">Program name<input value="{{ w.name }}" onChange="{{ w.on.name }}" placeholder="e.g. WSU Swim Safely Series" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:15px"></label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F;grid-column:1/-1">Location<input value="{{ w.location }}" onChange="{{ w.on.location }}" placeholder="Pool, city, state" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:15px"></label>
             <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">City<input value="{{ w.city }}" onChange="{{ w.on.city }}" placeholder="e.g. Seattle" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:15px"></label>
             <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">State<select key="{{ w.stateKey }}" value="{{ w.state }}" onChange="{{ w.on.state }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:15px"><option value="">Choose…</option><sc-for list="{{ w.stateOpts }}" as="o"><option>{{ o }}</option></sc-for></select></label>
-            <div style="font-size:13px;color:{{ w.day1NoteColor }};align-self:end;padding-bottom:9px">{{ w.day1Note }}</div>
           </div>
+        </sc-if>
+
+        <sc-if value="{{ w.showPv }}">
+         <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,420px);gap:28px;align-items:start" class="wiz-grid">
+          <div style="min-width:0">
+        <sc-if value="{{ w.is2 }}">
+          <h2 class="wz-q">When does Day 1 start?</h2>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F;margin-bottom:10px">Day 1 (start date)<input type="date" min="{{ w.minDay1 }}" value="{{ w.day1 }}" onChange="{{ w.on.day1 }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:15px;min-width:160px;width:200px"></label>
+          <div style="font-size:13.5px;color:{{ w.day1NoteColor }};max-width:520px">{{ w.day1Note }}</div>
+        </sc-if>
+        <sc-if value="{{ w.is3 }}">
+          <h2 class="wz-q">Which template should the checklist come from?</h2>
           <div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#56627F;margin-bottom:8px">Template</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
             <sc-for list="{{ w.types }}" as="ty" hint-placeholder-count="4">
@@ -839,6 +846,8 @@ button.dd{cursor:pointer;font-family:inherit}
               </button>
             </sc-for>
           </div>
+
+        </sc-if>
           </div>
           <aside class="hero" aria-label="Preview" style="gap:14px;padding:20px">
             <div class="key">What will be created</div>
@@ -851,16 +860,22 @@ button.dd{cursor:pointer;font-family:inherit}
          </div>
         </sc-if>
 
-        <sc-if value="{{ w.is2 }}">
+        <sc-if value="{{ w.is4 }}">
+          <h2 class="wz-q">Site details <span style="font-weight:400;font-size:15px;color:#56627F">· optional</span></h2>
           <div style="color:#46526F;margin-bottom:14px">Location-specific details. Leave blank if unknown — the partner can fill them in from their portal.</div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
             <sc-for list="{{ w.siteFields }}" as="f">
               <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">{{ f.label }}<input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.ph }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:15px"></label>
             </sc-for>
           </div>
+
         </sc-if>
 
-        <sc-if value="{{ w.is3 }}">
+        <sc-if value="{{ w.is5 }}">
+          <h2 class="wz-q">Review and create</h2>
+          <div class="wz-sum">
+            <sc-for list="{{ w.sumRows }}" as="r"><div class="wz-row"><span class="k">{{ r.k }}</span><span class="v">{{ r.v }}</span><button class="linkbtn" style="font-size:13px" onClick="{{ r.edit }}" aria-label="Edit {{ r.k }}">Edit</button></div></sc-for>
+          </div>
           <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px">
             <div style="font-size:16px;font-weight:500">{{ w.draftTitle }}</div>
             <div style="color:#46526F;font-size:13.5px">{{ w.draftMeta }}</div>
@@ -869,8 +884,8 @@ button.dd{cursor:pointer;font-family:inherit}
           <sc-if value="{{ w.hasPast }}"><div style="padding:10px 12px;border:1px solid #E3B77A;background:#FFF6E8;border-radius:8px;color:#7A3E00;font-size:13.5px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;align-items:center"><i aria-hidden="true" class="ph ph-warning"></i>{{ w.pastLabel }}</div><label style="display:flex;gap:8px;align-items:center;cursor:pointer;color:#14213D"><input type="checkbox" checked="{{ w.markPastDone }}" onChange="{{ w.togglePast }}" style="accent-color:#2340A8;width:16px;height:16px">{{ w.markPastLabel }}</label></div></sc-if>
           <sc-for list="{{ w.phases }}" as="ph">
             <section style="margin-bottom:16px">
-              <h2 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#2E3A59">{{ ph.label }}</h2>
-              <div style="border:1px solid #E7ECF4;border-radius:8px;overflow:hidden">
+              <button class="gfold" onClick="{{ ph.toggle }}" aria-expanded="{{ ph.open }}" style="margin:0 0 6px"><i aria-hidden="true" class="{{ ph.chevron }}"></i><h2 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0;color:#2E3A59">{{ ph.label }}</h2><span class="sec-note">{{ ph.countLabel }}</span></button>
+              <sc-if value="{{ ph.open }}"><div style="border:1px solid #E7ECF4;border-radius:8px;overflow:hidden">
                 <sc-for list="{{ ph.rows }}" as="r">
                   <div style="display:grid;grid-template-columns:28px minmax(0,1fr) 170px 150px;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #E7ECF4;background:#FFFFFF;opacity:{{ r.opacity }}">
                     <input type="checkbox" aria-label="{{ r.incLabel }}" checked="{{ r.include }}" onChange="{{ r.onToggle }}" style="accent-color:#2340A8;width:15px;height:15px">
@@ -879,15 +894,17 @@ button.dd{cursor:pointer;font-family:inherit}
                     <input type="date" aria-label="{{ r.dueAria }}" value="{{ r.due }}" onChange="{{ r.onDue }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:4px 6px;font-size:13px">
                   </div>
                 </sc-for>
-              </div>
+              </div></sc-if>
             </section>
           </sc-for>
+
         </sc-if>
 
-        <div style="display:flex;gap:8px;margin-top:24px;align-items:center">
-          <sc-if value="{{ w.canBack }}"><button onClick="{{ w.back }}" style="background:transparent;border:1px solid #8792AC;color:#2E3A59;border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer;white-space:nowrap;flex:none">Back</button></sc-if>
-          <button onClick="{{ w.next }}" disabled="{{ w.nextDisabled }}" style="background:transparent;border:1px solid #2340A8;color:#1F3A9E;border-radius:8px;padding:7px 16px;font-size:14px;font-weight:500;cursor:pointer;opacity:{{ w.nextOpacity }};white-space:nowrap;flex:none" style-hover="background:#E4ECFC">{{ w.nextLabel }}</button>
-          <span style="font-size:13px;color:#56627F">{{ w.hint }}</span>
+        <div class="wz-bottom">
+          <sc-if value="{{ w.canBack }}"><button onClick="{{ w.back }}" style="background:#FFFFFF;border:1px solid #8792AC;color:#2E3A59;border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer;white-space:nowrap;flex:none">Back</button></sc-if>
+          <span style="font-size:13px;color:#56627F;flex:1;min-width:0">{{ w.hint }}</span>
+          <sc-if value="{{ w.canSkip }}"><button class="linkbtn" onClick="{{ w.skip }}" style="font-size:14px">Skip for now</button></sc-if>
+          <button onClick="{{ w.next }}" disabled="{{ w.nextDisabled }}" style="background:#243084;border:1px solid #243084;color:#FFFFFF;border-radius:8px;padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer;opacity:{{ w.nextOpacity }};white-space:nowrap;flex:none">{{ w.nextLabel }}</button>
         </div>
       </div>
     </sc-if>
@@ -2320,20 +2337,29 @@ class Component extends DCLogic {
       // Day 1 may be up to 6 months in the past, for programs that are already underway when they're entered.
       const minDay1 = m.addDays(t0, -183);
       const type = tyById[w.typeId];
-      const steps = ['Basics & template', 'Site details', 'Review timeline'].map((l, i) => {
-        const n = i + 1, cur = n === w.step, done = n < w.step;
-        return { n, label: l, border: cur ? '#2340A8' : '#8792AC', fg: cur || done ? '#14213D' : '#56627F', dotBg: cur ? '#2340A8' : done ? '#DCE7FB' : '#E7ECF4', dotFg: cur ? '#FFFFFF' : '#14213D' };
-      });
-      const valid1 = w.name.trim() && w.location.trim() && w.day1 && w.day1 >= minDay1;
+      const STEPS = ['Name & place', 'Day 1', 'Template', 'Site details', 'Review & create'];
+      const valid1 = !!(w.name.trim() && w.location.trim());
+      const valid2 = !!(w.day1 && w.day1 >= minDay1);
+      const valid = [valid1, valid2, true, true, true][w.step - 1];
+      const goStep = n => this.setWiz({ step: n });
+      const ensureDraft = W => W.draft || m.generateTasks({ program: { id: W.pid, typeId: W.typeId, day1: W.day1 }, templates: db.TemplateTasks, users }).map(t => ({ ...t, include: true }));
+      const siteFilled = SITE_FIELDS.some(([k]) => (w[k] || '').trim());
       out.w = {
-        ...w, on, steps, minDay1, stateOpts: US_STATES, stateKey: 's' + w.state, day1Past: !!w.day1 && w.day1 < t0,
+        ...w, on, minDay1, stateOpts: US_STATES, stateKey: 's' + w.state, day1Past: !!w.day1 && w.day1 < t0,
+        stepLabel: STEPS[w.step - 1], pct: w.step * 20,
         day1Note: w.day1 && w.day1 < minDay1 ? `Day 1 can be at most 6 months ago (${m.fmt(minDay1)}).` : w.day1 && w.day1 < t0 ? 'This program already started. You can mark past tasks as done on the review step.' : 'Can be up to 6 months in the past for programs already underway.',
         day1NoteColor: w.day1 && w.day1 < minDay1 ? WARN : '#56627F',
-        is1: w.step === 1, is2: w.step === 2, is3: w.step === 3, canBack: w.step > 1,
-        back: () => this.setWiz({ step: w.step - 1 }),
-        nextLabel: w.step === 3 ? 'Create program' : w.step === 2 ? 'Generate timeline' : 'Continue',
-        nextDisabled: w.step === 1 && !valid1, nextOpacity: w.step === 1 && !valid1 ? 0.45 : 1,
-        hint: w.step === 1 && !valid1 ? (w.day1 && w.day1 < minDay1 ? 'Day 1 is more than 6 months ago' : 'Name, location and Day 1 are required') : '',
+        is1: w.step === 1, is2: w.step === 2, is3: w.step === 3, is4: w.step === 4, is5: w.step === 5, showPv: w.step === 2 || w.step === 3, canBack: w.step > 1,
+        back: () => this.setWiz({ step: w.step - 1, back: null }),
+        canSkip: w.step === 4 && !siteFilled, skip: () => this.setWiz({ step: 5, draft: ensureDraft(this.getWiz()) }),
+        nextLabel: w.step === 5 ? 'Create program' : w.returnTo ? 'Back to review' : w.step === 4 && !siteFilled ? 'Continue' : 'Next',
+        nextDisabled: !valid, nextOpacity: !valid ? 0.45 : 1,
+        hint: w.step === 1 && !valid1 ? 'Name and location are required' : w.step === 2 && !valid2 ? (w.day1 && w.day1 < minDay1 ? 'Day 1 is more than 6 months ago' : 'Pick a Day 1') : '',
+        sumRows: [
+          { k: 'Program', v: w.name || '—', n: 1 }, { k: 'Place', v: [w.location, [w.city, w.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || '—', n: 1 },
+          { k: 'Day 1', v: w.day1 ? m.fmtLong(w.day1) : '—', n: 2 }, { k: 'Template', v: type ? `${type.name} · ${db.TemplateTasks.filter(x => x.types.includes(w.typeId)).length} tasks` : '—', n: 3 },
+          { k: 'Site details', v: siteFilled ? SITE_FIELDS.filter(([k]) => (w[k] || '').trim()).map(([, l]) => l).join(', ') : 'Skipped for now', n: 4 },
+        ].map(r => ({ ...r, edit: () => this.setWiz({ step: r.n, returnTo: true }) })),
         types: db.ProgramTypes.map(ty => {
           const on2 = ty.id === w.typeId;
           return { selected: on2, name: ty.name, code: ty.code, desc: ty.description, count: db.TemplateTasks.filter(x => x.types.includes(ty.id)).length, bg: on2 ? '#E4ECFC' : '#FFFFFF', border: on2 ? '#2340A8' : '#8792AC', pick: () => this.setWiz({ typeId: ty.id, draft: null }) };
@@ -2341,10 +2367,10 @@ class Component extends DCLogic {
         siteFields: SITE_FIELDS.map(([k, l, ph]) => ({ label: l, ph, value: w[k], onChange: e => this.setWiz({ [k]: e.target.value }) })),
         next: () => {
           const W = this.getWiz();
-          if (W.step === 1) return this.setWiz({ step: 2 });
-          if (W.step === 2) {
-            const draft = W.draft || m.generateTasks({ program: { id: W.pid, typeId: W.typeId, day1: W.day1 }, templates: db.TemplateTasks, users }).map(t => ({ ...t, include: true }));
-            return this.setWiz({ step: 3, draft });
+          if (W.step < 5) {
+            if (W.returnTo) return this.setWiz({ step: 5, returnTo: false, draft: ensureDraft(W) });
+            if (W.step === 4) return this.setWiz({ step: 5, draft: ensureDraft(W) });
+            return this.setWiz({ step: W.step + 1 });
           }
           const inc = W.draft.filter(t => t.include), ids = new Set(inc.map(t => t.id));
           const prog = { id: W.pid, name: W.name.trim(), typeId: W.typeId, location: W.location.trim(), city: W.city.trim(), state: W.state, pinned: false, archived: false, day1: W.day1, status: 'Active', managerId: (users.find(u => u.role === 'Program Manager') || {}).id || '', ...Object.fromEntries(SITE_FIELDS.map(([k]) => [k, W[k]])) };
@@ -2369,7 +2395,7 @@ class Component extends DCLogic {
           pvNote: !has ? (offsAll.length ? 'Pick a Day 1 to see the dates.' : 'No tasks yet') : pastN ? `${plural(pastN, 'task')} will already be past due when this is created.` : `First tasks are due ${shortDate(firstD)}${lo < 0 ? `, ${weeks} weeks before Day 1` : ''}. Nothing will be overdue when it's created.`,
         });
       }
-      if (w.step === 3 && w.draft) {
+      if (w.step === 5 && w.draft) {
         const inc = w.draft.filter(t => t.include);
         const past = inc.filter(t => t.due < t0).length;
         const first = inc.map(t => t.due).sort()[0];
@@ -2380,7 +2406,7 @@ class Component extends DCLogic {
         out.w.togglePast = () => this.setWiz({ markPastDone: !this.getWiz().markPastDone });
         const setD = (id, p) => this.setWiz({ draft: this.getWiz().draft.map(t => t.id === id ? { ...t, ...p } : t) });
         out.w.phases = m.PHASES.map(ph => ({
-          label: ph.label,
+          label: ph.label, open: !!(w.po || {})[ph.label], chevron: (w.po || {})[ph.label] ? 'ph ph-caret-down' : 'ph ph-caret-right', countLabel: plural(w.draft.filter(t => ph.test(m.diffDays(t.due, w.day1))).length, 'task'), toggle: () => this.setWiz({ po: { ...(this.getWiz().po || {}), [ph.label]: !(this.getWiz().po || {})[ph.label] } }),
           rows: w.draft.filter(t => ph.test(m.diffDays(t.due, w.day1))).map(t => ({
             incLabel: `Include ${t.name}`, dueAria: `Due date for ${t.name}`, name: t.name, due: t.due, include: t.include, opacity: t.include ? 1 : 0.45,
             timing: m.timingLabel(m.diffDays(t.due, w.day1)) + (t.partnerOwned ? ' · partner' : ''),
