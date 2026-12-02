@@ -30,8 +30,8 @@ export default async function handler(req, res) {
     const sess = Object.fromEntries(sessions.map(r => [r.id, { ...r.fields, site: siteById[first(r.fields.Site)] || {} }]));
     const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//No More Under//Launch planner//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-      'X-WR-CALNAME:NMU launch tasks', 'X-PUBLISHED-TTL:PT3H'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//No More Under//Program planner//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'X-WR-CALNAME:NMU program tasks', 'X-PUBLISHED-TTL:PT3H'];
     const event = (uid, date, summary, description) => {
       lines.push('BEGIN:VEVENT', `UID:${uid}@nmu-launch`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${ymd(date)}`, `DTEND;VALUE=DATE:${nextDay(date)}`,
         fold(`SUMMARY:${esc(summary)}`), fold(`DESCRIPTION:${esc(description)}`), 'TRANSP:TRANSPARENT', 'END:VEVENT');
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     }
     lines.push('END:VCALENDAR');
     res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
-    res.setHeader('Content-Disposition', 'inline; filename="nmu-launch.ics"');
+    res.setHeader('Content-Disposition', 'inline; filename="nmu-program.ics"');
     res.setHeader('Cache-Control', 'public, max-age=900');
     res.status(200).send(lines.join('\r\n') + '\r\n');
   } catch (e) {

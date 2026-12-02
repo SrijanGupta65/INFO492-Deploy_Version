@@ -281,7 +281,7 @@ button.dd{cursor:pointer;font-family:inherit}
     <div class="nav-logo">
       <img class="mark" src="./assets/nmu-mark.png" alt="No More Under">
       <img class="full" src="./assets/nmu-logo-white.png" alt="No More Under">
-      <div class="nl nav-sub">Launch planner</div>
+      <div class="nl nav-sub">Program planner</div>
     </div>
     <nav aria-label="Main" class="nav-items">
       <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
@@ -307,7 +307,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
   <main id="main" class="main" tabIndex="-1">
     <sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
-      <div style="padding:40px 32px;color:#56627F">Loading launches…</div>
+      <div style="padding:40px 32px;color:#56627F">Loading programs…</div>
     </sc-if>
 
     <!-- MY TASKS -->
@@ -332,7 +332,7 @@ button.dd{cursor:pointer;font-family:inherit}
                 <sc-for list="{{ my.heroProgs }}" as="hp">
                   <div><div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span class="sec-t" style="font-size:18px">{{ hp.name }}</span><span style="font-size:13px;color:#56627F;white-space:nowrap">{{ hp.dayText }}</span></div><div class="ruler slim" role="img" aria-label="{{ hp.r.aria }}"><sc-for list="{{ hp.r.bands }}" as="bd"><div class="band {{ bd.cls }}" style="{{ bd.style }}"><span class="l">{{ bd.label }}</span><span class="s">{{ bd.short }}</span></div></sc-for><div class="d1line"></div><div class="pennant">{{ hp.r.d1Label }}</div><sc-if value="{{ hp.r.hasToday }}"><div class="today" style="{{ hp.r.todayStyle }}"></div><div class="todaylab" style="{{ hp.r.todayStyle }}">{{ hp.r.todayLabel }}</div></sc-if></div></div>
                 </sc-for>
-                <sc-if value="{{ my.noHeroProgs }}"><div class="sec-note">No launch is coming up in your programs.</div></sc-if>
+                <sc-if value="{{ my.noHeroProgs }}"><div class="sec-note">No program is starting soon.</div></sc-if>
               </div>
             </div>
           </div>
@@ -371,7 +371,7 @@ button.dd{cursor:pointer;font-family:inherit}
             <div class="ghead"><h2 class="sec-h" style="color:{{ g.color }}">{{ g.label }}</h2><span class="sec-note">{{ g.note }}</span></div>
             <div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden">
               <sc-for list="{{ g.tasks }}" as="t" hint-placeholder-count="3">
-                <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 112px 132px;gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.catBar }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
+                <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 112px 132px;gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
                   <div class="c-main" style="min-width:0">
                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
                       <span style="font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }};flex:none">{{ t.category }}</span>
@@ -382,7 +382,7 @@ button.dd{cursor:pointer;font-family:inherit}
                     <div style="font-size:13px;line-height:1.4;color:#56627F">{{ t.sub }}<sc-if value="{{ t.hasHolding }}"> · <span style="font-weight:600;color:#243084">{{ t.holding }}</span></sc-if></div>
                   </div>
                   <div class="c-owner" style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
-                  <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:600;color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
+                  <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
                   <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
                 </div>
               </sc-for>
@@ -396,7 +396,7 @@ button.dd{cursor:pointer;font-family:inherit}
             <button class="done-grp" onClick="{{ my.toggleDone }}" aria-expanded="{{ my.doneOpen }}"><i aria-hidden="true" class="{{ my.doneIcon }}"></i>{{ my.doneLabel }}</button>
             <sc-if value="{{ my.doneOpen }}"><div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden;margin-top:8px">
               <sc-for list="{{ my.doneTasks }}" as="t">
-                <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 112px 132px;gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.catBar }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
+                <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) 112px 132px;gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
                   <div class="c-main" style="min-width:0">
                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
                       <span style="font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }};flex:none">{{ t.category }}</span>
@@ -407,7 +407,7 @@ button.dd{cursor:pointer;font-family:inherit}
                     <div style="font-size:13px;line-height:1.4;color:#56627F">{{ t.sub }}<sc-if value="{{ t.hasHolding }}"> · <span style="font-weight:600;color:#243084">{{ t.holding }}</span></sc-if></div>
                   </div>
                   <div class="c-owner" style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
-                  <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:600;color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
+                  <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
                   <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
                 </div>
               </sc-for>
@@ -423,7 +423,7 @@ button.dd{cursor:pointer;font-family:inherit}
         <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px">
           <div style="min-width:0">
             <div class="eyebrow">Leadership view</div>
-            <h1 class="serif-h1">Every launch, on one runway.</h1>
+            <h1 class="serif-h1">Every program, on one runway.</h1>
             <p class="mission">{{ all.mission }}</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -452,11 +452,11 @@ button.dd{cursor:pointer;font-family:inherit}
               </div>
             </sc-if>
           </div>
-          <label class="dd {{ all.typeCls }}"><span class="k">Type</span><select key="{{ all.typeKey }}" value="{{ all.type }}" onChange="{{ all.onType }}" aria-label="Program type"><option value="all">All types</option><sc-for list="{{ all.typeOpts }}" as="o"><option value="{{ o.id }}">{{ o.name }}</option></sc-for></select></label>
+          <label class="dd {{ all.typeCls }}"><span class="k">Template</span><select key="{{ all.typeKey }}" value="{{ all.type }}" onChange="{{ all.onType }}" aria-label="Template"><option value="all">All templates</option><sc-for list="{{ all.typeOpts }}" as="o"><option value="{{ o.id }}">{{ o.name }}</option></sc-for></select></label>
           <label class="dd {{ all.cityCls }}"><span class="k">City</span><select key="{{ all.cityKey }}" value="{{ all.city }}" onChange="{{ all.onCity }}" aria-label="City"><option value="all">All cities</option><sc-for list="{{ all.cityOpts }}" as="o"><option value="{{ o }}">{{ o }}</option></sc-for></select></label>
           <label class="dd {{ all.dateCls }}"><span class="k">Day 1</span><select key="{{ all.dateKey }}" value="{{ all.date }}" onChange="{{ all.onDate }}" aria-label="Day 1"><sc-for list="{{ all.dateOpts }}" as="o"><option value="{{ o.id }}">{{ o.name }}</option></sc-for></select></label>
           <sc-if value="{{ all.isCustom }}"><input type="date" aria-label="From" value="{{ all.from }}" onChange="{{ all.onFrom }}" style="height:32px;border:1px solid #8792AC;border-radius:8px;padding:0 8px;font-family:inherit"><input type="date" aria-label="To" value="{{ all.to }}" onChange="{{ all.onTo }}" style="height:32px;border:1px solid #8792AC;border-radius:8px;padding:0 8px;font-family:inherit"></sc-if>
-          <sc-if value="{{ all.notTable }}"><label class="dd"><span class="k">Group by</span><select key="{{ all.groupKey }}" value="{{ all.group }}" onChange="{{ all.onGroup }}" aria-label="Group by"><option value="state">State</option><option value="type">Program type</option><option value="month">Day 1 month</option><option value="none">None</option></select></label></sc-if>
+          <sc-if value="{{ all.notTable }}"><label class="dd"><span class="k">Group by</span><select key="{{ all.groupKey }}" value="{{ all.group }}" onChange="{{ all.onGroup }}" aria-label="Group by"><option value="state">State</option><option value="type">Template</option><option value="month">Day 1 month</option><option value="none">None</option></select></label></sc-if>
           <label class="dd"><span class="k">Sort</span><select key="{{ all.sortKey }}" value="{{ all.sort }}" onChange="{{ all.onSort }}" aria-label="Sort"><sc-for list="{{ all.sortOpts }}" as="o"><option value="{{ o.id }}">{{ o.name }}</option></sc-for></select></label>
         </div>
         <div class="fsum" style="margin-bottom:16px"><span>{{ all.summary }}</span><sc-if value="{{ all.filtersOn }}"><button class="linkbtn" style="font-size:13px" onClick="{{ all.clear }}">Clear filters</button></sc-if></div>
@@ -493,7 +493,7 @@ button.dd{cursor:pointer;font-family:inherit}
               </sc-if>
             </section>
           </sc-for>
-          <sc-if value="{{ all.isRunway }}"><p class="sec-note" style="margin:4px 0 0;max-width:820px">Each row is lined up on its own Day 1, so this compares how far along each launch is, not which ones share a calendar week. Aqua is time already passed; the outlined band is the current phase; the orange line is today; the navy bar is work done.</p></sc-if>
+          <sc-if value="{{ all.isRunway }}"><p class="sec-note" style="margin:4px 0 0;max-width:820px">Each row is lined up on its own Day 1, so this compares how far along each program is, not which ones share a calendar week. Aqua is time already passed; the outlined band is the current phase; the orange line is today; the navy bar is work done.</p></sc-if>
         </sc-if>
         <sc-if value="{{ all.isTable }}"><div style="border:1px solid #E7ECF4;border-radius:10px;overflow:auto;margin-bottom:12px">
           <div style="display:grid;grid-template-columns:36px minmax(220px,1.6fr) 72px 120px minmax(130px,1fr) 64px 64px minmax(170px,1.2fr) 100px;gap:12px;padding:8px 14px;font-size:12px;letter-spacing:.06em;font-weight:600;text-transform:uppercase;color:#56627F;border-bottom:1px solid #8792AC;min-width:1080px">
@@ -635,7 +635,7 @@ button.dd{cursor:pointer;font-family:inherit}
               </div>
               <sc-if value="{{ g.open }}"><div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden">
                 <sc-for list="{{ g.tasks }}" as="t" hint-placeholder-count="3">
-                  <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:{{ pg.cols }};gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.catBar }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
+                  <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:{{ pg.cols }};gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
                   <sc-if value="{{ pg.edit }}"><div class="c-check"><input type="checkbox" checked="{{ t.checked }}" onClick="{{ stop }}" onChange="{{ t.onCheck }}" aria-label="{{ t.checkLabel }}" style="accent-color:#2340A8;width:16px;height:16px;margin:0;cursor:pointer"></div></sc-if><div class="c-main" style="min-width:0">
                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
                       <span style="font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }};flex:none">{{ t.category }}</span>
@@ -646,7 +646,7 @@ button.dd{cursor:pointer;font-family:inherit}
                     <div style="font-size:13px;line-height:1.4;color:#56627F">{{ t.timing }}<sc-if value="{{ t.hasHolding }}"> · <span style="font-weight:600;color:#243084">{{ t.holding }}</span></sc-if></div>
                   </div>
                   <div class="c-owner" style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
-                  <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:600;color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
+                  <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
                   <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
                 </div>
                 </sc-for>
@@ -660,7 +660,7 @@ button.dd{cursor:pointer;font-family:inherit}
               <button class="done-grp" onClick="{{ pg.toggleDone }}" aria-expanded="{{ pg.doneOpen }}"><i aria-hidden="true" class="{{ pg.doneIcon }}"></i>{{ pg.doneGroupLabel }}</button>
               <sc-if value="{{ pg.doneOpen }}"><div style="border:1px solid #E1E4EC;border-radius:10px;overflow:hidden;margin-top:8px">
                 <sc-for list="{{ pg.doneTasks }}" as="t">
-                  <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:{{ pg.cols }};gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.catBar }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
+                  <div class="trow" onClick="{{ t.open }}" style="display:grid;grid-template-columns:{{ pg.cols }};gap:12px;align-items:center;padding:11px 12px 11px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }};opacity:{{ t.op }}" style-hover="background:{{ t.hoverBg }}">
                   <sc-if value="{{ pg.edit }}"><div class="c-check"><input type="checkbox" checked="{{ t.checked }}" onClick="{{ stop }}" onChange="{{ t.onCheck }}" aria-label="{{ t.checkLabel }}" style="accent-color:#2340A8;width:16px;height:16px;margin:0;cursor:pointer"></div></sc-if><div class="c-main" style="min-width:0">
                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E;flex:none"></i></sc-if><button onClick="{{ t.open }}" title="{{ t.name }}" style="text-wrap:pretty;background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;min-width:0;text-decoration:{{ t.deco }}">{{ t.name }}</button>
                       <span style="font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }};flex:none">{{ t.category }}</span>
@@ -671,7 +671,7 @@ button.dd{cursor:pointer;font-family:inherit}
                     <div style="font-size:13px;line-height:1.4;color:#56627F">{{ t.timing }}<sc-if value="{{ t.hasHolding }}"> · <span style="font-weight:600;color:#243084">{{ t.holding }}</span></sc-if></div>
                   </div>
                   <div class="c-owner" style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
-                  <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:600;color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
+                  <div class="c-date"><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
                   <div class="c-status"><sc-if value="{{ t.canStatus }}"><select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;width:100%"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select></sc-if><sc-if value="{{ t.noStatus }}"><span class="st-label" title="{{ t.statusTitle }}" style="background:{{ t.statusBg }};color:{{ t.statusFg }}">{{ t.status }}</span></sc-if></div>
                 </div>
                 </sc-for>
@@ -753,9 +753,9 @@ button.dd{cursor:pointer;font-family:inherit}
     <!-- NEW PROGRAM WIZARD -->
     <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
       <div class="page page-std" data-screen-label="New Program" style="padding:28px 32px 60px">
-        <div class="eyebrow">New launch</div>
-        <h1 class="serif-h1">Set up a new launch.</h1>
-        <p class="mission" style="margin-bottom:20px">Pick a Day 1 and a site type. We'll build the whole checklist from there.</p>
+        <div class="eyebrow">New program</div>
+        <h1 class="serif-h1">Set up a new program.</h1>
+        <p class="mission" style="margin-bottom:20px">Pick a Day 1 and a template. We'll build the whole checklist from there.</p>
         <div style="display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap">
           <sc-for list="{{ w.steps }}" as="st">
             <div style="display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:20px;border:1px solid {{ st.border }};color:{{ st.fg }};font-size:13.5px"><span style="width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:{{ st.dotBg }};color:{{ st.dotFg }}">{{ st.n }}</span>{{ st.label }}</div>
@@ -775,7 +775,7 @@ button.dd{cursor:pointer;font-family:inherit}
             <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#56627F">State<select key="{{ w.stateKey }}" value="{{ w.state }}" onChange="{{ w.on.state }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:15px"><option value="">Choose…</option><sc-for list="{{ w.stateOpts }}" as="o"><option>{{ o }}</option></sc-for></select></label>
             <div style="font-size:13px;color:{{ w.day1NoteColor }};align-self:end;padding-bottom:9px">{{ w.day1Note }}</div>
           </div>
-          <div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#56627F;margin-bottom:8px">Site-type profile</div>
+          <div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#56627F;margin-bottom:8px">Template</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
             <sc-for list="{{ w.types }}" as="ty" hint-placeholder-count="4">
               <button onClick="{{ ty.pick }}" aria-pressed="{{ ty.selected }}" style="text-align:left;background:{{ ty.bg }};border:1px solid {{ ty.border }};border-radius:8px;padding:12px;color:#14213D;cursor:pointer;display:flex;flex-direction:column;gap:6px">
@@ -841,16 +841,16 @@ button.dd{cursor:pointer;font-family:inherit}
     <!-- TEMPLATE EDITOR -->
     <sc-if value="{{ isTemplates }}" hint-placeholder-val="{{ false }}">
       <div class="page page-std" data-screen-label="Program Types" style="padding:28px 32px 60px">
-        <div class="eyebrow">Admin · program types</div>
-        <h1 class="serif-h1">Starting checklists.</h1>
-        <p style="color:#2E3A59;margin:0 0 14px;max-width:720px;font-size:15px;text-wrap:pretty">Each program type is a ready-made checklist. When someone creates a new program, NMU Launch copies the checklist for its type and sets every due date by counting from the program's Day 1.</p>
+        <div class="eyebrow">Admin · Templates</div>
+        <h1 class="serif-h1">Templates.</h1>
+        <p style="color:#2E3A59;margin:0 0 14px;max-width:720px;font-size:15px;text-wrap:pretty">Each template is a ready-made checklist for one kind of program. When someone creates a new program, the planner copies it and sets every due date by counting from the program's Day 1.</p>
         <div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid #9DB4EC;background:#F2F6FD;border-radius:10px;margin-bottom:26px;max-width:760px">
           <i aria-hidden="true" class="ph ph-info" style="font-size:18px;color:#1F3A9E;margin-top:1px"></i>
           <div style="font-size:14px;color:#14213D;text-wrap:pretty">Changes here only affect <strong>programs created afterward</strong>. Programs already underway keep their own task lists — edit those from the program's timeline.</div>
         </div>
 
-        <h2 style="font-size:17px;margin:0 0 10px">1. Choose a program type</h2>
-        <div role="group" aria-label="Program type" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:30px">
+        <h2 style="font-size:17px;margin:0 0 10px">1. Choose a template</h2>
+        <div role="group" aria-label="Template" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:30px">
           <sc-for list="{{ tp.types }}" as="ty" hint-placeholder-count="4">
             <button onClick="{{ ty.pick }}" aria-pressed="{{ ty.selected }}" style="text-align:left;background:{{ ty.bg }};border:2px solid {{ ty.border }};border-radius:10px;padding:14px;color:#14213D;cursor:pointer;display:flex;flex-direction:column;gap:6px" style-hover="border-color:#2340A8">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-weight:700;font-size:15px">{{ ty.name }}</span><sc-if value="{{ ty.selected }}"><i aria-hidden="true" class="ph-fill ph-check-circle" style="color:#2340A8;font-size:18px"></i></sc-if></div>
@@ -868,7 +868,7 @@ button.dd{cursor:pointer;font-family:inherit}
         </div>
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px">
           <div>
-            <h2 style="font-size:17px;margin:0 0 2px">2. Review the {{ tp.selName }} checklist</h2>
+            <h2 style="font-size:17px;margin:0 0 2px">2. Review the {{ tp.selName }} template</h2>
             <div style="font-size:14px;color:#46526F">{{ tp.summary }}</div>
           </div>
           <button onClick="{{ tp.add }}" style="background:#2340A8;border:1px solid #2340A8;color:#FFFFFF;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;flex:none" style-hover="background:#142B7A"><i aria-hidden="true" class="ph ph-plus"></i>Add a task</button>
@@ -916,7 +916,7 @@ button.dd{cursor:pointer;font-family:inherit}
         <sc-if value="{{ tp.hasExcluded }}">
           <section style="margin-top:28px">
             <h2 style="font-size:17px;margin:0 0 4px">3. Optional: add tasks used by other types</h2>
-            <p style="font-size:14px;color:#46526F;margin:0 0 10px">These tasks exist in other checklists but not in {{ tp.selName }}.</p>
+            <p style="font-size:14px;color:#46526F;margin:0 0 10px">These tasks exist in other templates but not in {{ tp.selName }}.</p>
             <button onClick="{{ tp.toggleOther }}" aria-expanded="{{ tp.showOther }}" style="background:#FFFFFF;border:1px solid #8792AC;color:#1F3A9E;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;flex:none" style-hover="background:#E4ECFC"><i aria-hidden="true" class="{{ tp.otherIcon }}"></i>{{ tp.otherLabel }}</button>
             <sc-if value="{{ tp.showOther }}">
               <ul style="list-style:none;margin:12px 0 0;padding:0;border:1px solid #D5DCE8;border-radius:10px;background:#FFFFFF;overflow:hidden">
@@ -958,7 +958,7 @@ button.dd{cursor:pointer;font-family:inherit}
             <label style="display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600;color:#2E3A59">Activity type<select key="{{ te.catKey }}" value="{{ te.category }}" onChange="{{ te.onCat }}" style="background:#FFFFFF;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:8px 10px;font-size:14px;font-weight:400"><sc-for list="{{ te.cats }}" as="c"><option>{{ c }}</option></sc-for></select><span style="font-size:13px;font-weight:400;color:#56627F">Tasks are color-coded by type. New programs copy this; programs already underway keep theirs.</span></label>
             <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer"><input type="checkbox" checked="{{ te.partnerOwned }}" onChange="{{ te.onPartner }}" style="accent-color:#2340A8;width:18px;height:18px;margin:1px 0 0"><span><strong>The partner site does this task</strong><br><span style="color:#56627F;font-size:13px">It appears in the partner portal, and the site contact gets reminders.</span></span></label>
             <fieldset style="border:0;padding:0;margin:0">
-              <legend style="font-size:13.5px;font-weight:600;color:#2E3A59;padding:0;margin-bottom:8px">Include in these program types</legend>
+              <legend style="font-size:13.5px;font-weight:600;color:#2E3A59;padding:0;margin-bottom:8px">Include in these templates</legend>
               <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px">
                 <sc-for list="{{ te.types }}" as="ty"><label style="display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer"><input type="checkbox" checked="{{ ty.on }}" onChange="{{ ty.toggle }}" style="accent-color:#2340A8;width:18px;height:18px">{{ ty.name }}</label></sc-for>
               </div>
@@ -1057,7 +1057,7 @@ button.dd{cursor:pointer;font-family:inherit}
             <sc-if value="{{ cal.dayEmpty }}"><div style="padding:16px;border:1px dashed #A9B5CC;border-radius:8px;color:#46526F">Nothing due this day with the current filters.</div></sc-if>
             <div style="border:1px solid #E7ECF4;border-radius:8px;overflow:hidden">
               <sc-for list="{{ cal.dayTasks }}" as="t">
-                <div onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,170px) 132px;gap:12px;align-items:center;padding:9px 12px 9px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.catBar }};cursor:pointer;background:{{ t.rowBg }}" style-hover="background:#F2F6FD">
+                <div onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,170px) 132px;gap:12px;align-items:center;padding:9px 12px 9px 10px;border-bottom:1px solid #E7ECF4;border-left:4px solid {{ t.edge }};cursor:pointer;background:{{ t.rowBg }}" style-hover="background:#F2F6FD">
                   <div style="min-width:0"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><sc-if value="{{ t.priority }}"><i role="img" aria-label="Flagged as priority" class="ph-fill ph-flag" style="color:#B3261E"></i></sc-if><button onClick="{{ t.open }}" style="background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer">{{ t.name }}</button><span style="font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:4px;background:{{ t.catBg }};color:{{ t.catFg }}">{{ t.category }}</span></div><div style="font-size:13px;color:#56627F">{{ t.sub }}</div></div>
                   <div style="font-size:13.5px;color:{{ t.ownerColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.ownerName }}</div>
                   <select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" disabled="{{ t.disabled }}" style="border:0;border-radius:4px;padding:4px 6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select>
@@ -1076,7 +1076,7 @@ button.dd{cursor:pointer;font-family:inherit}
           <div style="min-width:0">
             <div class="eyebrow">Record</div>
             <h1 class="serif-h1">What changed, and who changed it.</h1>
-            <p class="mission">A plain-language log of every launch, newest first.</p>
+            <p class="mission">A plain-language log of every change, newest first.</p>
           </div>
           <label class="dd {{ histCls }}"><span class="k">Program</span><select aria-label="Filter by program" key="{{ histProgram }}" value="{{ histProgram }}" onChange="{{ onHistProgram }}">
             <option value="all">All programs</option>
@@ -1130,7 +1130,7 @@ button.dd{cursor:pointer;font-family:inherit}
               <sc-for list="{{ po.tasks }}" as="t">
                 <div onClick="{{ t.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) 130px 140px;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFEBE1;cursor:pointer;background:#FFFFFF" style-hover="background:#F6F8FC">
                   <div style="min-width:0"><button onClick="{{ t.open }}" style="background:transparent;border:0;padding:0;color:inherit;font:inherit;font-weight:600;font-size:15px;text-align:left;cursor:pointer">{{ t.name }}</button><div style="font-size:13px;color:#56627F">{{ t.timing }}</div></div>
-                  <div><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:600;color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
+                  <div><div style="font-size:13.5px">{{ t.dueLabel }}</div><div style="font-size:13px;font-weight:{{ t.relWeight }};color:{{ t.relColor }}">{{ t.relLabel }}</div></div>
                   <select value="{{ t.status }}" aria-label="{{ t.statusLabel }}" onClick="{{ stop }}" onChange="{{ t.onStatus }}" style="border:0;border-radius:4px;padding:6px;font-size:13px;background:{{ t.statusBg }};color:{{ t.statusFg }};cursor:pointer;min-height:36px"><option>Not started</option><option>In progress</option><option>Blocked</option><option>Done</option></select>
                 </div>
               </sc-for>
@@ -1380,7 +1380,7 @@ const HEALTH = {
 };
 const NAV = {
   mytasks: ['My tasks', 'ph ph-check-square'], programs: ['All programs', 'ph ph-squares-four'], new: ['New program', 'ph ph-plus-circle'],
-  history: ['Change history', 'ph ph-clock-counter-clockwise'], templates: ['Program types', 'ph ph-tree-structure'],
+  history: ['Change history', 'ph ph-clock-counter-clockwise'], templates: ['Templates', 'ph ph-tree-structure'],
   admin: ['Users & data', 'ph ph-users-three'], portal: ['Partner portal', 'ph ph-handshake'], calendar: ['Calendar', 'ph ph-calendar-blank'],
 };
 // Roles and permissions (design proposal, section 9). Job titles map to four access levels.
@@ -1400,7 +1400,7 @@ const PAGES = {
   'Partner POC': ['portal'],
 };
 const LEVEL_NOTE = {
-  'Admin': 'Admin: everything, incl. program types and users.',
+  'Admin': 'Admin: everything, incl. templates and users.',
   'Program Manager': 'Program Manager: programs, Day 1, tasks and site details.',
   'Other Staff': 'Other Staff: see every program; update your own tasks.',
   'Partner POC': 'Partner: own site’s partner tasks only.',
@@ -1415,7 +1415,7 @@ const PERMS = [
   ['Change Day 1', true, true, false, false],
   ['Edit site details', true, true, false, 'Own site (contact, shipping)'],
   ['Add or remove tasks on a program', true, true, false, false],
-  ['Edit program types (checklists)', true, false, false, false],
+  ['Edit templates', true, false, false, false],
   ['Manage users & roles', true, false, false, false],
   ['Receive email reminders', 'Own tasks', 'Own tasks', 'Own tasks', 'Partner-owned tasks'],
 ];
@@ -1634,7 +1634,7 @@ class Component extends DCLogic {
   exportCSV(programs, label) {
     const m = this.m, db = this.state.db, ids = new Set(programs.map(p => p.id));
     const pById = Object.fromEntries(db.Programs.map(p => [p.id, p])), tyById = Object.fromEntries(db.ProgramTypes.map(t => [t.id, t])), uById = Object.fromEntries(db.Users.map(u => [u.id, u]));
-    const head = ['Program', 'State', 'City', 'Program type', 'Day 1', 'Archived', 'Task', 'Activity type', 'Status', 'Priority', 'Due date', 'Owner', 'Role', 'Partner task', 'Links', 'Files', 'Notes'];
+    const head = ['Program', 'State', 'City', 'Template', 'Day 1', 'Archived', 'Task', 'Activity type', 'Status', 'Priority', 'Due date', 'Owner', 'Role', 'Partner task', 'Links', 'Files', 'Notes'];
     const rows = db.Tasks.filter(t => ids.has(t.programId)).sort((a, b) => (pById[a.programId].name + a.due < pById[b.programId].name + b.due ? -1 : 1)).map(t => {
       const p = pById[t.programId];
       return [p.name, m.stateOf(p), m.cityOf(p), (tyById[p.typeId] || {}).name || '', p.day1, p.archived ? 'Yes' : '', t.name, t.category || '', t.status, t.priority ? 'Yes' : '', t.due, (uById[t.ownerId] || {}).name || 'Unassigned', t.role,
@@ -1650,7 +1650,7 @@ class Component extends DCLogic {
     const esc = x => String(x || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
     const d = x => x.replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const ev = (uid, date, summary, desc) => ['BEGIN:VEVENT', `UID:${uid}@nmu-launch`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d(date)}`, `DTEND;VALUE=DATE:${d(m.addDays(date, 1))}`, `SUMMARY:${esc(summary)}`, `DESCRIPTION:${esc(desc)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'];
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//No More Under//Launch planner//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:NMU launch tasks'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//No More Under//Program planner//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:NMU program tasks'];
     programs.filter(p => p.day1).forEach(p => lines.push(...ev(`day1-${p.id}`, p.day1, `Day 1: ${p.name}`, p.location)));
     taskList.filter(t => t.due).forEach(t => lines.push(...ev(t.id, t.due, `${t.priority ? '⚑ ' : ''}${t.name} · ${(pById[t.programId] || {}).name || ''}`, `Status: ${t.status}${t.category ? `\nType: ${t.category}` : ''}`)));
     lines.push('END:VCALENDAR');
@@ -1756,14 +1756,14 @@ class Component extends DCLogic {
       const can = canStatusFor(t);
       return {
         category: t.category || 'No type', catBg: cc.bg, catFg: cc.fg, catBar: cc.bar, priority: !!t.priority, status_: t.status,
-        rowBg: !done && d < 0 ? '#FFFAF3' : '#FFFFFF', hoverBg: !done && d < 0 ? '#FBF2E4' : '#F6F8FC', op: done ? 0.72 : 1, deco: 'none', hasFiles: files > 0, fileCount: files,
+        edge: !done && d < 0 ? (t.status === 'Blocked' ? '#962B1E' : '#C2620A') : 'transparent', rowBg: !done && d < 0 ? '#FCEFE1' : '#FFFFFF', hoverBg: !done && d < 0 ? '#F8E3CC' : '#F6F8FC', op: done ? 0.72 : 1, deco: 'none', hasFiles: files > 0, fileCount: files,
         filesTitle: [...(t.attachments || []).map(a => a.filename), ...(t.links || []).map(l => l.title)].join(', '),
         id: t.id, name: t.name, statusLabel: `Status for ${t.name}`, status: t.status, statusBg: st.bg, statusFg: st.fg, d, done, due: t.due, programId: t.programId,
         canStatus: can, noStatus: !can, statusTitle: isPartner ? '' : 'Only the task owner, Admins and Program Managers change this status',
         blocked: t.status === 'Blocked', holdingN: holding.length, hasHolding: holding.length > 0, holding: holding.length ? `Holding up: ${holding[0].name}${holding.length > 1 ? ` +${holding.length - 1} more` : ''}` : '',
         sub: `${p.name} · ${m.phaseOf(off)}`, timing: m.timingLabel(off) + (t.templateId ? '' : ' · added task'),
         dueLabel: done ? `Done ${m.fmt(t.doneOn || t.due)}` : m.fmt(t.due), relLabel: done ? '' : d < 0 ? `${-d}d overdue` : d === 0 ? 'Due today' : `in ${d}d`,
-        relColor: !done && d < 0 ? WARN : '#56627F',
+        relColor: !done && d < 0 ? WARN : '#56627F', relWeight: !done && d < 0 ? 700 : 600,
         ownerName: t.ownerId ? (uById[t.ownerId] || {}).name : `Unassigned · ${t.role}`, ownerColor: t.ownerId ? '#2E3A59' : WARN,
         partnerOwned: !!t.partnerOwned, waiting: waiting.length > 0 && !done, waitLabel: `Waiting on ${waiting.length}`, waitTitle: waiting.map(x => x.name).join(', '),
         open: () => this.setState({ taskId: t.id, note: '' }), onStatus: e => this.setTask(t, 'status', e.target.value), disabled: !can,
@@ -1787,7 +1787,7 @@ class Component extends DCLogic {
 
     // Navigation: icon rail (desktop), labeled rail (tablet), top bar + bottom tabs (phone). Same items per role.
     const lateMine = tasks.filter(t => t.ownerId === me.id && t.status !== 'Done' && t.due < t0 && liveP(t.programId)).length;
-    const SHORT = { mytasks: 'My tasks', programs: 'Programs', calendar: 'Calendar', history: 'History', new: 'New', templates: 'Types', admin: 'Users', portal: 'Portal' };
+    const SHORT = { mytasks: 'My tasks', programs: 'Programs', calendar: 'Calendar', history: 'History', new: 'New', templates: 'Templates', admin: 'Users', portal: 'Portal' };
     const nav = access.map(k => {
       const active = view === k || (k === 'programs' && view === 'program');
       const badge = k === 'mytasks' && lateMine ? String(lateMine) : '';
@@ -1797,7 +1797,7 @@ class Component extends DCLogic {
     const tabbar = isPartner ? [] : [...tabItems, { short: 'More', icon: 'ph ph-dots-three-outline', current: undefined, go: () => this.setState({ navOpen: true }) }];
     const progOpts = db.Programs.slice().sort((a, b) => (!!a.archived - !!b.archived) || (a.name < b.name ? -1 : 1)).map(p => ({ id: p.id, name: p.archived ? `${p.name} (archived)` : p.name }));
     const navOpen = !!s.navOpen, navKeep = !!s.navKeep;
-    const TITLES = { mytasks: 'My tasks', programs: 'All programs', program: (pById[s.programId] || {}).name || 'Program', new: 'New program', templates: 'Program types', admin: 'Users & data', calendar: 'Calendar', history: 'Change history', portal: 'Partner portal' };
+    const TITLES = { mytasks: 'My tasks', programs: 'All programs', program: (pById[s.programId] || {}).name || 'Program', new: 'New program', templates: 'Templates', admin: 'Users & data', calendar: 'Calendar', history: 'Change history', portal: 'Partner portal' };
 
     const out = {
       ...base, loading: false, roles, progOpts, nav, tabbar, userId: me.id,
@@ -1812,7 +1812,7 @@ class Component extends DCLogic {
       toggleKeep: () => this.setState({ navKeep: !this.state.navKeep, navOpen: false }),
       openNav: () => this.setState({ navOpen: true }), closeNav: () => this.setState({ navOpen: false }),
       navEnter: () => this.navEnter(), navLeave: () => this.navLeave(), navFocus: () => this.navFocus(), navBlur: e => this.navBlur(e),
-      pageTitle: TITLES[view] || 'Launch planner',
+      pageTitle: TITLES[view] || 'Program planner',
       whenOpts: DATE_FILTERS.map(([id, name]) => ({ id, name })),
       meRole: me.role, canEdit: !readOnly, canCreate: access.includes('new'),
       goNew: () => this.go('new', { wiz: this.freshWiz() }), goPrograms: () => this.go('programs'),
@@ -1882,7 +1882,7 @@ class Component extends DCLogic {
         overview, compact: !overview, toggleOverview: () => this.setState({ myOverview: !overview }),
         eyebrow: `${me.role} · ${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}`,
         greeting: `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}, ${firstName(me.name)}.`,
-        mission: soonest ? (sd > 0 ? `${soonest.name}'s swimmers get in the water ${sd <= 6 ? `on ${m.parse(soonest.day1).toLocaleDateString('en-US', { weekday: 'long' })}` : `on ${m.fmt(soonest.day1)}`}. Here's your part.` : `${soonest.name} is running now. Here's your part.`) : 'No launch is coming up in your programs right now.',
+        mission: soonest ? (sd > 0 ? `${soonest.name}'s swimmers get in the water ${sd <= 6 ? `on ${m.parse(soonest.day1).toLocaleDateString('en-US', { weekday: 'long' })}` : `on ${m.fmt(soonest.day1)}`}. Here's your part.` : `${soonest.name} is running now. Here's your part.`) : 'No program is starting soon.',
         nOverdue: overdue.length, odColor: overdue.length ? '#8A4600' : '#14213D', odNote: oldest ? `oldest from ${m.fmt(oldest.due)}` : 'nothing late',
         nWeek, weekNote: `${nToday} due today · ${nBlocked} blocked · ${nFlag} flagged`,
         heroProgs: soon.slice(0, 3).map(p => ({ name: p.name, dayText: dayText(p.day1), r: mkRuler(p.day1) })), noHeroProgs: !soon.length,
@@ -1983,8 +1983,8 @@ class Component extends DCLogic {
       });
       out.all = {
         rows, groups, empty: !rows.length, emptyText: inTab.length ? 'No programs match these filters.' : tab === 'archived' ? 'No archived programs yet. Archive a finished program from its page.' : 'No active programs yet.',
-        mission: tab === 'archived' ? 'Finished launches, kept with every task, file and change.' : `${plural(nAct, 'program')}, each lined up on its own Day 1. Orange lines show where today falls.`,
-        summary: tab === 'archived' ? `${plural(rows.length, 'archived program')} · tasks and history are kept` : `Showing ${plural(rows.length, 'launch', 'launches')} · ${od} overdue tasks · ${bl} blocked`,
+        mission: tab === 'archived' ? 'Finished programs, kept with every task, file and change.' : `${plural(nAct, 'program')}, each lined up on its own Day 1. Orange lines show where today falls.`,
+        summary: tab === 'archived' ? `${plural(rows.length, 'archived program')} · tasks and history are kept` : `Showing ${plural(rows.length, 'program')} · ${od} overdue tasks · ${bl} blocked`,
         tabs: [['active', 'Active', nAct], ['archived', 'Archived', nArch]].map(([k, l, n]) => ({ label: l, count: n, selected: tab === k, go: () => this.setState({ progTab: k, progStates: [], progCity: 'all' }) })),
         views: [['runway', 'Runway'], ['list', 'List'], ['table', 'Table']].map(([k, l]) => ({ label: l, selected: pv === k, go: () => this.setState({ progView: k }) })),
         isRunway: pv === 'runway', isList: pv === 'list', isTable: pv === 'table', notTable: pv !== 'table',
@@ -2147,7 +2147,7 @@ class Component extends DCLogic {
       // Day 1 may be up to 6 months in the past, for programs that are already underway when they're entered.
       const minDay1 = m.addDays(t0, -183);
       const type = tyById[w.typeId];
-      const steps = ['Basics & profile', 'Site details', 'Review timeline'].map((l, i) => {
+      const steps = ['Basics & template', 'Site details', 'Review timeline'].map((l, i) => {
         const n = i + 1, cur = n === w.step, done = n < w.step;
         return { n, label: l, border: cur ? '#2340A8' : '#8792AC', fg: cur || done ? '#14213D' : '#56627F', dotBg: cur ? '#2340A8' : done ? '#DCE7FB' : '#E7ECF4', dotFg: cur ? '#FFFFFF' : '#14213D' };
       });
@@ -2177,7 +2177,7 @@ class Component extends DCLogic {
           const prog = { id: W.pid, name: W.name.trim(), typeId: W.typeId, location: W.location.trim(), city: W.city.trim(), state: W.state, pinned: false, archived: false, day1: W.day1, status: 'Active', managerId: (users.find(u => u.role === 'Program Manager') || {}).id || '', ...Object.fromEntries(SITE_FIELDS.map(([k]) => [k, W[k]])) };
           const recs = inc.map(({ include, ...t }) => ({ ...t, dependsOn: t.dependsOn.filter(d => ids.has(d)), status: W.markPastDone && t.due < t0 ? 'Done' : t.status }));
           this.insert('Programs', [prog]).then(() => this.insert('Tasks', recs));
-          this.log({ programId: prog.id, field: 'Program', from: '', to: 'Created', note: `Created from ${tyById[W.typeId].name} profile with ${recs.length} tasks` });
+          this.log({ programId: prog.id, field: 'Program', from: '', to: 'Created', note: `Created from the ${tyById[W.typeId].name} template with ${recs.length} tasks` });
           this._fw = null;
           this.go('program', { programId: prog.id, tab: 'timeline', wiz: null }); this.flash(`${prog.name} created with ${recs.length} tasks`);
         },
@@ -2268,7 +2268,7 @@ class Component extends DCLogic {
         add: () => this.setState({ tplEdit: { id: null, name: '', dir: 'before', n: 2, unit: 'weeks', role: 'Program Assistant', category: 'Admin', partnerOwned: false, types: [sel.id], dependsOn: [], error: '' } }),
         excluded: sorted.filter(x => !x.types.includes(sel.id)).map(x => ({
           name: x.name, when: whenText(x.offset), usedBy: x.types.map(typeCode).join(', ') || 'no types', addLabel: `Add ${x.name} to ${sel.name}`,
-          add: () => { this.patch('TemplateTasks', x.id, { types: [...x.types, sel.id] }); logT('Added to type', '—', sel.name, x.name); this.flash(`Added to ${sel.name}`); },
+          add: () => { this.patch('TemplateTasks', x.id, { types: [...x.types, sel.id] }); logT('Added to template', '—', sel.name, x.name); this.flash(`Added to ${sel.name}`); },
         })),
         showOther: !!s.tplShowOther,
         toggleOther: () => this.setState({ tplShowOther: !this.state.tplShowOther }),
@@ -2277,7 +2277,7 @@ class Component extends DCLogic {
       out.tp.count = mine.length; out.tp.r = mkRuler(day1, true); out.tp.day1Label = shortDate(day1);
       out.tp.keyCounts = `${mine.filter(x => x.offset <= -90).length} tasks 3–4 months before · ${mine.filter(x => x.partnerOwned).length} done by the partner site · ${db.Programs.filter(p => p.typeId === sel.id).length} programs use this type`;
       out.tp.otherIcon = s.tplShowOther ? 'ph ph-caret-up' : 'ph ph-caret-down';
-      out.tp.otherLabel = s.tplShowOther ? 'Hide other tasks' : `Show ${out.tp.excluded.length} task${out.tp.excluded.length === 1 ? '' : 's'} from other types`;
+      out.tp.otherLabel = s.tplShowOther ? 'Hide other tasks' : `Show ${out.tp.excluded.length} task${out.tp.excluded.length === 1 ? '' : 's'} from other templates`;
 
       const e = s.tplEdit;
       out.hasTplEdit = !!e;
@@ -2305,11 +2305,11 @@ class Component extends DCLogic {
           onAddDep: ev => ev.target.value && set({ dependsOn: [...this.state.tplEdit.dependsOn, ev.target.value] }),
           hasError: !!e.error, canRemove: !!orig && orig.types.includes(sel.id),
           cancel: () => this.setState({ tplEdit: null }),
-          remove: () => { this.patch('TemplateTasks', orig.id, { types: orig.types.filter(t => t !== sel.id) }); logT('Removed from type', sel.name, '—', orig.name); this.setState({ tplEdit: null }); this.flash(`Removed from ${sel.name}`); },
+          remove: () => { this.patch('TemplateTasks', orig.id, { types: orig.types.filter(t => t !== sel.id) }); logT('Removed from template', sel.name, '—', orig.name); this.setState({ tplEdit: null }); this.flash(`Removed from ${sel.name}`); },
           save: () => {
             const E = this.state.tplEdit, name = E.name.trim(), o2 = joinOff(E);
             if (!name) return this.setState(st => ({ tplEdit: { ...st.tplEdit, error: 'Give the task a name.' } }));
-            if (!E.types.length) return this.setState(st => ({ tplEdit: { ...st.tplEdit, error: 'Pick at least one program type.' } }));
+            if (!E.types.length) return this.setState(st => ({ tplEdit: { ...st.tplEdit, error: 'Pick at least one template.' } }));
             const rec = { name, offset: o2, role: E.role, category: E.category, partnerOwned: E.partnerOwned, types: E.types, dependsOn: E.dependsOn };
             if (!E.id) {
               this.insert('TemplateTasks', [{ id: m.rid('tpl'), supportRoles: [], ...rec }]); logT('Added task', '—', name, sel.name);
@@ -2321,7 +2321,7 @@ class Component extends DCLogic {
             if (o.role !== E.role) changes.push(['Owner role', o.role, E.role]);
             if ((o.category || '') !== E.category || !o.categorySet && o.categorySet !== undefined) changes.push(['Activity type', o.category || '—', E.category]);
             if (!!o.partnerOwned !== E.partnerOwned) changes.push(['Partner site does this', o.partnerOwned ? 'Yes' : 'No', E.partnerOwned ? 'Yes' : 'No']);
-            if (o.types.slice().sort().join() !== E.types.slice().sort().join()) changes.push(['Program types', o.types.map(typeCode).join(', '), E.types.map(typeCode).join(', ')]);
+            if (o.types.slice().sort().join() !== E.types.slice().sort().join()) changes.push(['Templates', o.types.map(typeCode).join(', '), E.types.map(typeCode).join(', ')]);
             if ((o.dependsOn || []).join() !== E.dependsOn.join()) changes.push(['Waits for', String((o.dependsOn || []).length) + ' tasks', String(E.dependsOn.length) + ' tasks']);
             if (changes.length) { this.patch('TemplateTasks', o.id, rec); changes.forEach(([f, a, b]) => logT(f, a, b, name)); }
             this.setState({ tplEdit: null }); this.flash(changes.length ? 'Checklist updated' : 'No changes');
@@ -2448,7 +2448,7 @@ class Component extends DCLogic {
         mine: mineOnly, canMine: access.includes('mytasks'), toggleMine: () => this.setState({ calMine: !mineOnly }),
         scopes: scopeSeg(calScope, k => this.setState({ calScope: k })),
         headline: `${new Date(Y, M - 1, 1).toLocaleDateString('en-US', { month: 'long' })}${one ? ', counted from Day 1.' : ', at a glance.'}`,
-        mission: one ? `Every date shows how far it is from ${one.name}'s Day 1.` : 'Everything due across your launches. Pick one program to count days from its Day 1.',
+        mission: one ? `Every date shows how far it is from ${one.name}'s Day 1.` : 'Everything due across your programs. Pick one program to count days from its Day 1.',
         oneProgram: !!one, needsOne: !one, progCls: one ? 'on' : '', dnHelp: one ? `D−4 means 4 days before ${one.name}'s Day 1.` : '',
         hasCountdown: !!one && !!one.day1 && m.diffDays(one.day1, t0) > 0, countdown: one && one.day1 ? `${plural(m.diffDays(one.day1, t0), 'day')} to Day 1` : '',
         progOpts: db.Programs.filter(p => !p.archived).map(p => ({ id: p.id, name: p.name })), program: progF, progKey: 'p' + progF, onProgram: e => this.setState({ calProgram: e.target.value }),
