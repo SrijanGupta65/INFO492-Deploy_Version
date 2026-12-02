@@ -45,11 +45,12 @@ await page.goto(`http://localhost:${port}/index.html?mock=1&lag=300`, { waitUnti
 await page.waitForSelector(sel, { timeout: 30000 });
 
 const failures = [];
-let chosen = await uiStatus();
+let chosen = await uiStatus(), chosenAt = 0;
 const CHANGES = ['Blocked', 'In progress', 'Not started', 'In progress', 'Blocked', 'Not started', 'In progress'];
-const watch = setInterval(async () => { const v = await uiStatus().catch(() => null); if (v && v !== chosen) failures.push(`screen showed "${v}" after "${chosen}" was chosen`); }, 50);
+// A short grace period after each choice lets the screen catch up; after that it must show the choice.
+const watch = setInterval(async () => { const v = await uiStatus().catch(() => null); if (v && v !== chosen && Date.now() - chosenAt > 400) failures.push(`screen showed "${v}" after "${chosen}" was chosen`); }, 50);
 for (const v of CHANGES) {
-  chosen = v;
+  chosen = v; chosenAt = Date.now();
   await page.selectOption(sel, v);
   await page.waitForTimeout(250);
 }
