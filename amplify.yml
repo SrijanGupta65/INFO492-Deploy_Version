@@ -10,7 +10,7 @@ applications:
           commands:
             # Amplify only passes environment variables to the build, so copy the ones the
             # API route needs into .env.production, where Next.js reads them at run time.
-            - env | grep -E '^(AIRTABLE_TOKEN|AIRTABLE_BASE_ID|APP_PASSCODE)=' >> .env.production || true
+            - env | grep -E '^(AIRTABLE_TOKEN|AIRTABLE_BASE_ID|APP_PASSCODE|AUTH_REQUIRED|AUTH_DEMO|AUTH_HIBP|APP_URL|SES_FROM|SES_REGION)=' >> .env.production || true
             - npm run build
       artifacts:
         baseDirectory: .next
