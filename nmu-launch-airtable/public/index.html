@@ -232,6 +232,44 @@ button.dd{cursor:pointer;font-family:inherit}
 }
 @media (prefers-reduced-motion:reduce){.ruler .today,.bar>span,.nav,.main{transition:none!important}}
 @media (max-width:1023px){.po-grid,.wiz-grid{grid-template-columns:minmax(0,1fr)!important}}
+
+/* ---------- PRD amendment (Dec 1 2026): D2 NMU colors, D3 overdue rows, D14 page widths ---------- */
+:root{--navy:#243084;--on-navy:#FFFFFF;--on-navy-soft:#DCE3F7;--aqua:#3CC0E4;--late-edge-strong:#962B1E;--late-row:#FCEFE1;--page-standard:1120px;--page-wide:1440px}
+/* D14: two page widths, centered in the space beside the menu */
+.page{box-sizing:content-box;margin-inline:auto;max-width:var(--page-standard)}
+.page.page-wide{max-width:var(--page-wide)}
+/* D2: menu rail */
+.nav{background:var(--navy);border-right:0;color:var(--on-navy)}
+.nav .nav-sub{color:var(--on-navy)}
+.nav .nav-btn{color:var(--on-navy)}
+.nav .nav-btn:hover{background:rgba(255,255,255,.12)}
+.nav .nav-btn[aria-current="page"]{background:rgba(255,255,255,.16);color:var(--on-navy);font-weight:700}
+.nav .nav-btn[aria-current="page"]::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;border-radius:0 2px 2px 0;background:var(--aqua)}
+.nav .nav-badge{background:#FDF1E2;color:#8A4600}
+.nav.open .nav-badge,.nav.keep .nav-badge{background:transparent;color:var(--on-navy)}
+.nav .viewas{border-color:rgba(255,255,255,.35);color:var(--on-navy)}
+.nav .viewas .eyebrow,.nav .viewas div{color:var(--on-navy-soft)!important}
+.nav .keepsw{color:var(--on-navy)}
+.nav .keepsw input{accent-color:var(--aqua)}
+.nav .nav-expand{background:transparent;border-color:rgba(255,255,255,.55);color:var(--on-navy)}
+.nav .nav-expand:hover{background:rgba(255,255,255,.12)}
+.nav .nav-av{background:#FFFFFF;color:var(--navy)}
+.nav .nav-av .cd{border-color:var(--navy)}
+.nav .nav-me{color:var(--on-navy)}
+.nav :focus-visible{outline:2px solid #FFFFFF!important;box-shadow:none}
+.nav.open:not(.keep){box-shadow:12px 0 28px -16px rgba(20,33,61,.55)}
+/* D2: primary buttons, selected states */
+.btn.primary{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.btn.primary:hover{background:#1B2569}.btn.primary:active{background:#141B52}
+.btn:disabled.primary{opacity:.6}
+.chip[aria-pressed="true"]{background:#E3F5FB;border-color:var(--navy);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:#E3F5FB;border-color:var(--navy);color:var(--navy)}
+.ptab[aria-selected="true"]{border-bottom-color:var(--navy);background:#E3F5FB;border-radius:6px 6px 0 0;padding-left:8px;padding-right:8px}
+.dd.on{border-color:var(--navy);background:#E3F5FB}
+.bar{background:#DCE3F7;border:1px solid var(--navy);box-sizing:border-box}
+.bar>span{background:var(--aqua)}
+.bottombar button[aria-current="page"]{color:var(--navy);box-shadow:inset 0 3px 0 var(--aqua)}
+.topbar{background:var(--navy);border-bottom:0}.topbar .tt{color:var(--on-navy)}.topbar .nav-expand{background:transparent;border-color:rgba(255,255,255,.55);color:var(--on-navy)}
 </style>
 </helmet>
 <div class="shell {{ shellCls }}">
@@ -242,7 +280,7 @@ button.dd{cursor:pointer;font-family:inherit}
   <aside id="nmu-nav" class="nav {{ navCls }}" aria-label="Main menu" onMouseEnter="{{ navEnter }}" onMouseLeave="{{ navLeave }}" onFocus="{{ navFocus }}" onBlur="{{ navBlur }}">
     <div class="nav-logo">
       <img class="mark" src="./assets/nmu-mark.png" alt="No More Under">
-      <img class="full" src="./assets/nmu-logo.png" alt="No More Under">
+      <img class="full" src="./assets/nmu-logo-white.png" alt="No More Under">
       <div class="nl nav-sub">Launch planner</div>
     </div>
     <nav aria-label="Main" class="nav-items">
@@ -274,7 +312,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
     <!-- MY TASKS -->
     <sc-if value="{{ isMy }}" hint-placeholder-val="{{ false }}">
-      <div class="page" data-screen-label="My Tasks" style="padding:28px 32px 60px;max-width:1140px">
+      <div class="page page-std" data-screen-label="My Tasks" style="padding:28px 32px 60px">
         <sc-if value="{{ my.overview }}">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px">
             <div style="min-width:0">
@@ -381,7 +419,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
     <!-- ALL PROGRAMS -->
     <sc-if value="{{ isPrograms }}" hint-placeholder-val="{{ false }}">
-      <div class="page" data-screen-label="All Programs" style="padding:28px 32px 60px;max-width:1240px">
+      <div class="page page-wide" data-screen-label="All Programs" style="padding:28px 32px 60px">
         <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px">
           <div style="min-width:0">
             <div class="eyebrow">Leadership view</div>
@@ -481,7 +519,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
     <!-- PROGRAM DETAIL -->
     <sc-if value="{{ isProgram }}" hint-placeholder-val="{{ false }}">
-      <div class="page" data-screen-label="Program Details" style="padding:22px 32px 60px;max-width:1140px">
+      <div class="page page-wide" data-screen-label="Program Details" style="padding:22px 32px 60px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
           <button onClick="{{ goPrograms }}" style="background:transparent;border:0;color:#46526F;font-size:13.5px;padding:0;cursor:pointer;display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-family:inherit"><i aria-hidden="true" class="ph ph-arrow-left"></i>All programs</button>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -714,7 +752,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
     <!-- NEW PROGRAM WIZARD -->
     <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}">
-      <div class="page" data-screen-label="New Program" style="padding:28px 32px 60px;max-width:960px">
+      <div class="page page-std" data-screen-label="New Program" style="padding:28px 32px 60px">
         <div class="eyebrow">New launch</div>
         <h1 class="serif-h1">Set up a new launch.</h1>
         <p class="mission" style="margin-bottom:20px">Pick a Day 1 and a site type. We'll build the whole checklist from there.</p>
@@ -802,7 +840,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
     <!-- TEMPLATE EDITOR -->
     <sc-if value="{{ isTemplates }}" hint-placeholder-val="{{ false }}">
-      <div class="page" data-screen-label="Program Types" style="padding:28px 32px 60px;max-width:1100px">
+      <div class="page page-std" data-screen-label="Program Types" style="padding:28px 32px 60px">
         <div class="eyebrow">Admin · program types</div>
         <h1 class="serif-h1">Starting checklists.</h1>
         <p style="color:#2E3A59;margin:0 0 14px;max-width:720px;font-size:15px;text-wrap:pretty">Each program type is a ready-made checklist. When someone creates a new program, NMU Launch copies the checklist for its type and sets every due date by counting from the program's Day 1.</p>
@@ -948,7 +986,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
     <!-- CALENDAR -->
     <sc-if value="{{ isCalendar }}" hint-placeholder-val="{{ false }}">
-      <div class="page" data-screen-label="Calendar" style="padding:28px 32px 60px;max-width:1240px">
+      <div class="page page-wide" data-screen-label="Calendar" style="padding:28px 32px 60px">
         <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px">
           <div style="min-width:0">
             <div class="eyebrow">Schedule</div>
@@ -1033,7 +1071,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
     <!-- CHANGE HISTORY -->
     <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
-      <div class="page" data-screen-label="Change History" style="padding:28px 32px 60px;max-width:1000px">
+      <div class="page page-std" data-screen-label="Change History" style="padding:28px 32px 60px">
         <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px">
           <div style="min-width:0">
             <div class="eyebrow">Record</div>
@@ -1078,7 +1116,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
     <!-- PARTNER PORTAL -->
     <sc-if value="{{ isPortal }}" hint-placeholder-val="{{ false }}">
-      <div class="page" data-screen-label="Partner Portal" style="padding:28px 32px 60px;max-width:1120px">
+      <div class="page page-std" data-screen-label="Partner Portal" style="padding:28px 32px 60px">
         <div style="background:#E3F5FB;border-radius:16px;padding:28px 28px 24px;margin-bottom:24px">
           <div style="font-size:16px;font-weight:600;color:#0F5A66">{{ po.hello }}</div>
           <h1 class="serif-h1" style="max-width:820px">{{ po.headline }}</h1>
@@ -1119,7 +1157,7 @@ button.dd{cursor:pointer;font-family:inherit}
 
     <!-- ADMIN -->
     <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
-      <div class="page" data-screen-label="Admin" style="padding:28px 32px 60px;max-width:1100px">
+      <div class="page page-std" data-screen-label="Admin" style="padding:28px 32px 60px">
         <div class="eyebrow">Admin</div>
         <h1 class="serif-h1">People, roles and data.</h1>
         <p class="mission" style="margin-bottom:20px">Add staff and partner contacts, set roles, and check the data connection.</p>
@@ -1665,7 +1703,7 @@ class Component extends DCLogic {
       const on = cur === k, c = CAT[k];
       return {
         label: l, count: k === 'all' ? list.length : list.filter(t => t.category === k).length, selected: on, ariaLabel: `Show ${k === 'all' ? 'all activity types' : l}`,
-        dot: c ? c.bar : '#8792AC', bg: on ? (c ? c.bg : '#E7ECF4') : '#FFFFFF', border: on ? (c ? c.bar : '#8792AC') : '#C5CEDD', weight: on ? 700 : 500, go: () => set(k),
+        dot: c ? c.bar : '#8792AC', bg: on ? '#E3F5FB' : '#FFFFFF', border: on ? '#243084' : '#C5CEDD', weight: on ? 700 : 500, go: () => set(k),
       };
     });
     const scopeSeg = (cur, set) => [['open', 'Open'], ['all', 'Include completed']].map(([k, l]) => ({ label: l, selected: cur === k, go: () => set(k) }));
