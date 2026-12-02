@@ -8,6 +8,7 @@
 //   APP_PASSCODE      optional; if set, the app asks visitors for this code once per browser
 
 import { env, passcodeOk } from '../../../lib/server.js';
+import { requireUser, allowProxy } from '../../../lib/guard.js';
 
 const ALLOWED_TABLES = new Set([
   'Template List', 'Steps', 'Roles', 'Users', 'Site', 'Session', 'Instructors', 'Work', 'Change Log',
@@ -15,6 +16,8 @@ const ALLOWED_TABLES = new Set([
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PATCH']);
 
 export default async function handler(req, res) {
+  const ctx = await requireUser(req, res);   // signed-in user (when AUTH_REQUIRED=1)
+  if (!ctx) return;
   const { token, base, ok } = env();
   if (!ok) {
     return res.status(500).json({ error: { message: 'Server is missing AIRTABLE_TOKEN or AIRTABLE_BASE_ID' } });
@@ -31,6 +34,9 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET, POST, PATCH');
     return res.status(405).json({ error: { message: `Method not allowed: ${req.method}` } });
   }
+
+  const why = await allowProxy(ctx, table, req.method, req.body);
+  if (why) return res.status(403).json({ error: { message: why } });
 
   // Only pass through paging, so the browser can't send arbitrary Airtable query options.
   const qs = req.query.offset ? `?offset=${encodeURIComponent(String(req.query.offset))}` : '';

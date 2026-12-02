@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./nmu-auth.js"></script>
 </head>
 <body>
 <x-dc>
@@ -337,10 +338,18 @@ button.dd{cursor:pointer;font-family:inherit}
       <img class="full" src="./assets/nmu-logo-white.png" alt="No More Under">
       <div class="nl nav-sub">Program planner</div>
     </div>
+    <sc-if value="{{ authOff }}">
     <div class="rolechip-wrap">
       <button class="rolechip" aria-haspopup="menu" aria-expanded="{{ roleOpen }}" aria-label="Viewing as {{ meLabel }}. Change role" title="Viewing as {{ meLabel }}" onClick="{{ toggleRole }}"><span class="rc-av" aria-hidden="true">{{ meInitials }}</span><span class="nl rc-text"><span class="rc-k">Viewing as</span><span class="rc-v">{{ meLabel }}</span></span><i aria-hidden="true" class="nl ph ph-caret-up-down"></i></button>
       <sc-if value="{{ roleOpen }}"><div class="rolelist nl" role="menu" aria-label="Choose a role to view the app as"><sc-for list="{{ userOpts }}" as="o"><button role="menuitemradio" aria-checked="{{ o.on }}" class="ri" onClick="{{ o.go }}"><span class="ri-n">{{ o.name }}</span><span class="ri-r">{{ o.role }}</span></button></sc-for></div></sc-if>
     </div>
+    </sc-if>
+    <sc-if value="{{ authOn }}">
+    <div class="rolechip-wrap">
+      <button class="rolechip" aria-haspopup="menu" aria-expanded="{{ roleOpen }}" aria-label="Account menu for {{ meLabel }}" title="{{ meLabel }}" onClick="{{ toggleRole }}"><span class="rc-av" aria-hidden="true">{{ meInitials }}</span><span class="nl rc-text"><span class="rc-k">Signed in</span><span class="rc-v">{{ meLabel }}</span></span><i aria-hidden="true" class="nl ph ph-caret-up-down"></i></button>
+      <sc-if value="{{ roleOpen }}"><div class="rolelist nl" role="menu" aria-label="Account"><button role="menuitem" class="ri" onClick="{{ changePw }}"><span class="ri-n">Change password</span></button><button role="menuitem" class="ri" onClick="{{ signOut }}"><span class="ri-n">Sign out</span></button></div></sc-if>
+    </div>
+    </sc-if>
     <nav aria-label="Main" class="nav-items">
       <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
         <button class="nav-btn" onClick="{{ n.go }}" aria-current="{{ n.current }}" aria-label="{{ n.aria }}" title="{{ n.label }}"><i aria-hidden="true" class="{{ n.icon }}"></i><span class="nl">{{ n.label }}</span><sc-if value="{{ n.hasBadge }}"><span class="nav-badge" aria-hidden="true">{{ n.badge }}<span class="nl"> late</span></span></sc-if></button>
@@ -1610,6 +1619,8 @@ class Component extends DCLogic {
   async componentDidMount() {
     while (!window.NMUData) await new Promise(r => setTimeout(r, 30));
     const m = window.NMUData;
+    // Sign-in (when the server has it on): wait for the signed-in user before reading any data.
+    const authUser = window.NMUAuth ? await window.NMUAuth.ready : null;
     this.m = m; this.api = m.createAdapter();
     const db = await this.api.listAll();
     let ui = {}; try { ui = JSON.parse(localStorage.getItem('nmu-launch-ui-v2') || '{}'); } catch (e) { }
@@ -1618,7 +1629,9 @@ class Component extends DCLogic {
     delete ui.progState;
     // D15/E16: ?day=YYYY-MM-DD opens the calendar on that day.
     let dayQ = {}; try { const qd = new URLSearchParams(location.search).get('day'); if (/^\d{4}-\d{2}-\d{2}$/.test(qd || '')) dayQ = { view: 'calendar', calDay: qd, calMonth: qd.slice(0, 7) }; } catch (e) { }
-    this.setState({ ready: true, db, ...ui, ...pref, ...dayQ });
+    let who = {};
+    if (authUser) { const mine = db.Users.find(u => (u.email || '').toLowerCase() === authUser.email); if (mine) who = { userId: mine.id, ...(ui.userId !== mine.id ? { view: levelOf(mine.role) === 'Admin' ? 'programs' : levelOf(mine.role) === 'Partner POC' ? 'portal' : 'mytasks' } : {}) }; }
+    this.setState({ ready: true, db, ...ui, ...pref, ...dayQ, ...who });
     this._kd = () => { this._kbd = true; }; this._pd = () => { this._kbd = false; };
     window.addEventListener('keydown', this._kd, true); window.addEventListener('pointerdown', this._pd, true);
     this._onKey = e => { if (e.key !== 'Escape') return; if (this.state.delAsk) this.setState({ delAsk: null }); else if (this.state.dd || this.state.pgMore) this.setState({ dd: null, pgMore: false }); else if (this.state.roleOpen) { this.setState({ roleOpen: false }); document.querySelector('.rolechip')?.focus(); } else if (this.state.navOpen) { this.setState({ navOpen: false }); document.querySelector('#nmu-nav .nav-expand')?.focus(); } else if (this.state.tplEdit) this.setState({ tplEdit: null }); else if (this.state.resched) this.setState({ resched: null }); else if (this.state.calSub) this.setState({ calSub: false }); else if (this.state.taskId && this.state.dwr && this.state.dwr.menu) this.setState(st => ({ dwr: { ...st.dwr, menu: false } })); else if (this.state.taskId) this.setState({ taskId: null }); };
@@ -2005,6 +2018,7 @@ class Component extends DCLogic {
     const out = {
       ...base, loading: false, roles, progOpts, nav, navAdmin, hasAdminNav: navAdmin.length > 0, tabbar, userId: me.id,
       // Until real sign-in ships: the current role is always visible and one click opens the role picker. Each role lands on its own first page.
+      authOn: !!window.NMUAuth?.user, authOff: !window.NMUAuth?.user, changePw: () => { this.setState({ roleOpen: false }); window.NMUAuth.changePassword(); }, signOut: () => window.NMUAuth.signOut(),
       roleOpen: !!s.roleOpen, toggleRole: () => this.setState({ roleOpen: !s.roleOpen, navOpen: true }),
       userOpts: users.filter(u => u.active).map(u => ({ id: u.id, name: u.name, role: u.role, on: u.id === me.id, go: () => this.go(levelOf(u.role) === 'Admin' ? 'programs' : levelOf(u.role) === 'Partner POC' ? 'portal' : 'mytasks', { userId: u.id, roleOpen: false }) })),
       accessNote: LEVEL_NOTE[level], meLabel: `${me.name} · ${me.role}`, meInitials: initials(me.name),

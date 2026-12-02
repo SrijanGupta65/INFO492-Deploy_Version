@@ -3,6 +3,7 @@
 // ("Other calendars → From URL"). Done tasks and archived programs are left out.
 // Google refreshes subscribed feeds on its own schedule, usually every few hours.
 import { env, passcodeOk, listAll } from '../../lib/server.js';
+import { authRequired, currentUser } from '../../lib/auth.js';
 
 const esc = s => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\;');
 const ymd = s => String(s || '').slice(0, 10).replace(/-/g, '');
@@ -14,7 +15,13 @@ const isRec = v => /^rec[A-Za-z0-9]{14}$/.test(String(v || ''));
 
 export default async function handler(req, res) {
   if (!env().ok) return res.status(500).send('Server is missing AIRTABLE_TOKEN or AIRTABLE_BASE_ID');
-  if (!passcodeOk(req)) return res.status(401).send('Passcode required: add ?key=<team passcode> to the URL');
+  // Calendar apps subscribe without a browser session, so a feed link carries the team passcode (APP_PASSCODE).
+  // With sign-in on, a signed-in browser also works; without a passcode set, a session is required.
+  const hasKey = !!process.env.APP_PASSCODE && passcodeOk(req);
+  if (authRequired() && !hasKey) {
+    let who = null; try { who = (await currentUser(req)).user; } catch (e) { /* fall through */ }
+    if (!who || !who.active || !who.role) return res.status(401).send('Sign in to the planner, or use the feed link with ?key=<team passcode>');
+  } else if (!passcodeOk(req)) return res.status(401).send('Passcode required: add ?key=<team passcode> to the URL');
   const program = isRec(req.query.program) ? req.query.program : '';
   const owner = isRec(req.query.owner) ? req.query.owner : '';
 

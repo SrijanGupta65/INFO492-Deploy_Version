@@ -279,6 +279,12 @@ export function createAirtableAdapter({ proxyUrl }) {
       body: body ? JSON.stringify(body) : undefined,
     });
     let res = await send();
+    // Sign-in is on and the session ended: show the sign-in screen instead of the passcode prompt.
+    if ((res.status === 401 || res.status === 403) && window.NMUAuth) {
+      const j = await res.clone().json().catch(() => ({}));
+      const code = j && j.error && j.error.code;
+      if (code === 'signin' || code === 'timeout' || code === 'pending') { window.NMUAuth.expired(code); throw new Error('Signed out'); }
+    }
     for (let tries = 0; res.status === 401 && tries < 3; tries++) {
       const code = window.prompt(tries ? 'That passcode didn’t work. Try again:' : 'Enter the team passcode:');
       if (code == null) break;
