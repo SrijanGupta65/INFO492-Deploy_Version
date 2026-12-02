@@ -47,7 +47,7 @@ export const AT = {
   sites: { table: 'Site', name: 'Program Name', location: 'Program Location', partnerOrg: 'Partner Org', pocName: 'POC Name', pocEmail: 'POC Email', pocPhone: 'POC Phone', shipping: 'Shipping Address', city: 'City', state: 'State' },
   sessions: { table: 'Session', label: 'Session Name', site: 'Site', start: 'Start Date', status: 'Status', hours: 'Program Hours', instructors: 'Instructors', type: 'Program Type', manager: 'Program Manager', drive: 'Drive Folder', pinned: 'Pinned', archived: 'Archived' },
   instructors: { table: 'Instructors', name: 'Instructor Name' },
-  work: { table: 'Work', session: 'Session', step: 'Steps', name: 'Task Name', due: 'Due Date', manualDue: 'Manual Due Date', offset: 'Offset Days', status: 'Task Status', completed: 'Completed Date', role: 'Role', owner: 'Owner', notes: 'Notes', deps: 'Depends On', partner: 'Partner Owned', category: 'Category', priority: 'Priority', attachments: 'Attachments', links: 'Links' },
+  work: { table: 'Work', session: 'Session', step: 'Steps', name: 'Task Name', due: 'Due Date', manualDue: 'Manual Due Date', offset: 'Offset Days', status: 'Task Status', completed: 'Completed Date', role: 'Role', owner: 'Owner', notes: 'Notes', deps: 'Depends On', partner: 'Partner Owned', category: 'Category', priority: 'Priority', deleted: 'Deleted', attachments: 'Attachments', links: 'Links' },
   log: { table: 'Change Log', at: 'Timestamp', user: 'User', session: 'Session', work: 'Work', field: 'Field', from: 'Old Value', to: 'New Value', note: 'Note' },
 };
 // Program fields stored on the Site record (the rest live on the Session).
@@ -366,7 +366,7 @@ export function createAirtableAdapter({ proxyUrl }) {
         role: roleName[one(f[A.work.role])] || tpl.role || '', ownerId: one(f[A.work.owner]), notes: f[A.work.notes] || '',
         dependsOn: many(f[A.work.deps]), partnerOwned: !!f[A.work.partner], manualDate: !!f[A.work.manualDue],
         supportRoles: tpl.supportRoles || [],
-        category: f[A.work.category] || tpl.category || '', categorySet: !!f[A.work.category], priority: !!f[A.work.priority],
+        category: f[A.work.category] || tpl.category || '', categorySet: !!f[A.work.category], priority: !!f[A.work.priority], deleted: !!f[A.work.deleted],
         attachments: many(f[A.work.attachments]).map(a => ({ id: a.id, filename: a.filename, url: a.url, size: a.size, type: a.type })),
         links: parseLinks(f[A.work.links]),
       };
@@ -410,6 +410,7 @@ export function createAirtableAdapter({ proxyUrl }) {
     if (has(p, 'partnerOwned')) f[A.work.partner] = !!p.partnerOwned;
     if (has(p, 'category')) f[A.work.category] = p.category || null;
     if (has(p, 'priority')) f[A.work.priority] = !!p.priority;
+    if (has(p, 'deleted')) f[A.work.deleted] = !!p.deleted;
     if (has(p, 'links')) f[A.work.links] = formatLinks(p.links);
     // Keeping an attachment means sending its id back; anything left out is removed.
     if (has(p, 'attachments')) f[A.work.attachments] = (p.attachments || []).map(a => ({ id: a.id }));

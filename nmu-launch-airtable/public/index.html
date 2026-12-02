@@ -664,6 +664,7 @@ button.dd{cursor:pointer;font-family:inherit}
               <label style="display:inline-flex;gap:4px;align-items:center;font-size:13.5px">Due on <input type="date" aria-label="Set one due date for selected tasks" value="" onChange="{{ bk.onDate }}" style="background:#FFFFFF;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:6px 8px;font-size:13.5px"></label>
               <button onClick="{{ bk.flag }}" style="background:#FFFFFF;border:1px solid #B3261E;color:#B3261E;border-radius:6px;padding:5px 10px;font-size:13.5px;cursor:pointer;display:inline-flex;gap:4px;align-items:center"><i aria-hidden="true" class="ph-fill ph-flag"></i>Flag</button>
               <button onClick="{{ bk.unflag }}" style="background:#FFFFFF;border:1px solid #8792AC;color:#2E3A59;border-radius:6px;padding:5px 10px;font-size:13.5px;cursor:pointer">Unflag</button>
+              <button onClick="{{ bk.askDelete }}" style="background:#FFFFFF;border:1px solid #962B1E;color:#962B1E;border-radius:6px;padding:5px 10px;font-size:13.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center"><i aria-hidden="true" class="ph ph-trash"></i>Delete…</button>
               <button onClick="{{ bk.clear }}" style="margin-left:auto;background:transparent;border:0;color:#1F3A9E;text-decoration:underline;font-size:13.5px;cursor:pointer">Clear selection</button>
             </div>
           </sc-if>
@@ -793,6 +794,7 @@ button.dd{cursor:pointer;font-family:inherit}
                       <sc-if value="{{ h.hasChain }}"><div style="font-size:13px;color:#56627F;margin-top:2px">{{ h.chain }}</div></sc-if>
                       <sc-if value="{{ h.hasNote }}"><div style="font-size:13.5px;color:#2E3A59;margin-top:4px;padding:6px 10px;background:#FBF8F1;border-radius:6px">{{ h.note }}</div></sc-if>
                       <div style="font-size:13px;color:#56627F;margin-top:2px">{{ h.meta }}</div>
+                      <sc-if value="{{ h.canRestore }}"><button class="btn" style="margin-top:6px" onClick="{{ h.restore }}" aria-label="{{ h.restoreLabel }}"><i aria-hidden="true" class="ph ph-arrow-counter-clockwise"></i>Restore task</button></sc-if>
                       <sc-if value="{{ h.isGroup }}"><button class="linkbtn" style="font-size:13px;margin-top:4px" onClick="{{ h.toggle }}" aria-expanded="{{ h.open }}">{{ h.toggleLabel }}</button>
                         <sc-if value="{{ h.open }}"><div style="margin-top:6px;border-left:2px solid #E1E4EC;padding-left:10px">
                           <sc-for list="{{ h.parts }}" as="pt"><div style="font-size:13px;color:#2E3A59;padding:2px 0">{{ pt }}</div></sc-for>
@@ -976,7 +978,8 @@ button.dd{cursor:pointer;font-family:inherit}
                     </div>
                     <div><div style="font-size:14px">{{ r.when }}</div><div style="font-size:13px;color:#56627F">{{ r.example }}</div></div>
                     <div><div style="font-size:14px">{{ r.role }}</div><sc-if value="{{ r.hasSupport }}"><div style="font-size:13px;color:#56627F">with {{ r.support }}</div></sc-if></div>
-                    <button onClick="{{ r.edit }}" aria-label="{{ r.editLabel }}" style="background:#FFFFFF;border:1px solid #8792AC;color:#1F3A9E;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;flex:none;padding:6px 12px" style-hover="background:#E4ECFC"><i aria-hidden="true" class="ph ph-pencil-simple"></i>Edit</button>
+                    <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end"><button onClick="{{ r.edit }}" aria-label="{{ r.editLabel }}" style="background:#FFFFFF;border:1px solid #8792AC;color:#1F3A9E;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap;flex:none;padding:6px 12px" style-hover="background:#E4ECFC"><i aria-hidden="true" class="ph ph-pencil-simple"></i>Edit</button>
+                    <div style="position:relative;display:inline-block"><button onClick="{{ r.toggleMenu }}" aria-haspopup="menu" aria-expanded="{{ r.menuOpen }}" aria-label="{{ r.moreLabel }}" class="dw-icon"><i aria-hidden="true" class="ph ph-dots-three"></i></button><sc-if value="{{ r.menuOpen }}"><div class="menu" role="menu" style="left:auto;right:0"><button role="menuitem" class="mi" onClick="{{ r.removeFromTpl }}" style="color:#962B1E"><i aria-hidden="true" class="ph ph-minus-circle"></i>Remove from template</button></div></sc-if></div></div>
                   </li>
                 </sc-for>
               </ul>
@@ -1170,6 +1173,7 @@ button.dd{cursor:pointer;font-family:inherit}
                       <sc-if value="{{ h.hasChain }}"><div style="font-size:13px;color:#56627F;margin-top:2px">{{ h.chain }}</div></sc-if>
                       <sc-if value="{{ h.hasNote }}"><div style="font-size:13.5px;color:#2E3A59;margin-top:4px;padding:6px 10px;background:#FBF8F1;border-radius:6px">{{ h.note }}</div></sc-if>
                       <div style="font-size:13px;color:#56627F;margin-top:2px">{{ h.meta }}</div>
+                      <sc-if value="{{ h.canRestore }}"><button class="btn" style="margin-top:6px" onClick="{{ h.restore }}" aria-label="{{ h.restoreLabel }}"><i aria-hidden="true" class="ph ph-arrow-counter-clockwise"></i>Restore task</button></sc-if>
                       <sc-if value="{{ h.isGroup }}"><button class="linkbtn" style="font-size:13px;margin-top:4px" onClick="{{ h.toggle }}" aria-expanded="{{ h.open }}">{{ h.toggleLabel }}</button>
                         <sc-if value="{{ h.open }}"><div style="margin-top:6px;border-left:2px solid #E1E4EC;padding-left:10px">
                           <sc-for list="{{ h.parts }}" as="pt"><div style="font-size:13px;color:#2E3A59;padding:2px 0">{{ pt }}</div></sc-for>
@@ -1398,6 +1402,20 @@ button.dd{cursor:pointer;font-family:inherit}
     </aside>
   </sc-if>
 
+  <!-- DELETE TASKS -->
+  <sc-if value="{{ hasDel }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(20,33,61,.5);z-index:60;display:grid;place-items:center;padding:20px">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="del-title" style="width:min(520px,100%);max-height:88vh;overflow:auto;background:#FFFFFF;box-shadow:0 24px 48px -12px rgba(20,33,61,.28);border-radius:14px;padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+        <h2 id="del-title" style="font-size:20px;margin:0">{{ del.title }}</h2>
+        <div style="font-size:15px;color:#14213D">{{ del.what }}</div>
+        <sc-if value="{{ del.hasList }}"><ul style="margin:0;padding-left:18px;font-size:14px;color:#2E3A59"><sc-for list="{{ del.names }}" as="n"><li>{{ n }}</li></sc-for></ul></sc-if>
+        <sc-if value="{{ del.hasWarn }}"><div style="padding:10px 12px;border:1px solid #E3B77A;background:#FFF6E8;border-radius:8px;color:#7A3E00;font-size:13.5px;display:flex;flex-direction:column;gap:6px"><sc-for list="{{ del.warns }}" as="wn"><div style="display:flex;gap:8px"><i aria-hidden="true" class="ph ph-warning" style="margin-top:2px"></i><span>{{ wn }}</span></div></sc-for></div></sc-if>
+        <div style="font-size:13.5px;color:#46526F">The task is hidden, not erased. You can bring it back from Change history, or with Undo right after.</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onClick="{{ del.cancel }}">Cancel</button><button id="del-go" onClick="{{ del.go }}" style="background:#962B1E;border:1px solid #962B1E;color:#FFFFFF;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer">{{ del.goLabel }}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
   <!-- RESCHEDULE PREVIEW -->
   <sc-if value="{{ hasResched }}" hint-placeholder-val="{{ false }}">
     <div style="position:fixed;inset:0;background:rgba(20,33,61,.5);z-index:50;display:grid;place-items:center;padding:20px">
@@ -1577,7 +1595,7 @@ const whenText = o => {
 };
 
 class Component extends DCLogic {
-  state = { ready: false, db: null, myProgram: 'all', tplOpen: {}, tplQuery: '', tplDay1: null, tplEdit: null, tplShowOther: false, expanded: {}, myLimit: 10, myGroupOpen: {}, mySortBy: {}, phaseOpen: {}, timelineAll: {}, view: 'mytasks', userId: 'usr_jordan', navOpen: false, navKeep: false, myOverview: false, pgOverview: false, pgMore: false, dd: null, stateQ: '', histOpen: {}, histKind: 'all', grpClosed: {}, grpMore: {}, progStates: [], progView: 'runway', progGroup: 'state', myWhen: 'any', myFrom: '', myTo: '', tlWhen: null, tlFrom: '', tlTo: '', tlScope: null, calScope: 'open', programId: null, tab: 'timeline', taskId: null, myScope: 'open', histProgram: 'all', tplType: 'typ_SSS', wiz: null, resched: null, siteDraft: null, addTask: null, newUser: { name: '', email: '', role: 'Program Assistant' }, note: '', toast: '',
+  state = { ready: false, db: null, myProgram: 'all', tplOpen: {}, tplQuery: '', tplDay1: null, tplEdit: null, tplShowOther: false, expanded: {}, myLimit: 10, myGroupOpen: {}, mySortBy: {}, delAsk: null, tplMenu: null, phaseOpen: {}, timelineAll: {}, view: 'mytasks', userId: 'usr_jordan', navOpen: false, navKeep: false, myOverview: false, pgOverview: false, pgMore: false, dd: null, stateQ: '', histOpen: {}, histKind: 'all', grpClosed: {}, grpMore: {}, progStates: [], progView: 'runway', progGroup: 'state', myWhen: 'any', myFrom: '', myTo: '', tlWhen: null, tlFrom: '', tlTo: '', tlScope: null, calScope: 'open', programId: null, tab: 'timeline', taskId: null, myScope: 'open', histProgram: 'all', tplType: 'typ_SSS', wiz: null, resched: null, siteDraft: null, addTask: null, newUser: { name: '', email: '', role: 'Program Assistant' }, note: '', toast: '',
     myCat: 'all', myFocus: null, progTab: 'active', progType: 'all', progCity: 'all', progDate: 'any', progFrom: '', progTo: '', progSort: 'day1', progQuery: '',
     tlCat: 'all', sel: {}, bulkShift: 7, calMonth: null, calMine: null, calProgram: 'all', calCat: 'all', calDay: null, calSub: false,
     rename: null, linkDraft: { title: '', url: '' }, uploading: false, backfilling: false };
@@ -1594,13 +1612,13 @@ class Component extends DCLogic {
     this.setState({ ready: true, db, ...ui, ...pref });
     this._kd = () => { this._kbd = true; }; this._pd = () => { this._kbd = false; };
     window.addEventListener('keydown', this._kd, true); window.addEventListener('pointerdown', this._pd, true);
-    this._onKey = e => { if (e.key !== 'Escape') return; if (this.state.dd || this.state.pgMore) this.setState({ dd: null, pgMore: false }); else if (this.state.roleOpen) { this.setState({ roleOpen: false }); document.querySelector('.rolechip')?.focus(); } else if (this.state.navOpen) { this.setState({ navOpen: false }); document.querySelector('#nmu-nav .nav-expand')?.focus(); } else if (this.state.tplEdit) this.setState({ tplEdit: null }); else if (this.state.resched) this.setState({ resched: null }); else if (this.state.calSub) this.setState({ calSub: false }); else if (this.state.taskId && this.state.dwr && this.state.dwr.menu) this.setState(st => ({ dwr: { ...st.dwr, menu: false } })); else if (this.state.taskId) this.setState({ taskId: null }); };
+    this._onKey = e => { if (e.key !== 'Escape') return; if (this.state.delAsk) this.setState({ delAsk: null }); else if (this.state.dd || this.state.pgMore) this.setState({ dd: null, pgMore: false }); else if (this.state.roleOpen) { this.setState({ roleOpen: false }); document.querySelector('.rolechip')?.focus(); } else if (this.state.navOpen) { this.setState({ navOpen: false }); document.querySelector('#nmu-nav .nav-expand')?.focus(); } else if (this.state.tplEdit) this.setState({ tplEdit: null }); else if (this.state.resched) this.setState({ resched: null }); else if (this.state.calSub) this.setState({ calSub: false }); else if (this.state.taskId && this.state.dwr && this.state.dwr.menu) this.setState(st => ({ dwr: { ...st.dwr, menu: false } })); else if (this.state.taskId) this.setState({ taskId: null }); };
     window.addEventListener('keydown', this._onKey);
   }
   componentWillUnmount() { window.removeEventListener('keydown', this._onKey); window.removeEventListener('keydown', this._kd, true); window.removeEventListener('pointerdown', this._pd, true); }
   // Move focus into dialogs on open and back to the trigger on close (tracked manually; runs after paint).
   syncFocus() {
-    const pairs = [['taskId', 'drawer-close'], ['tplEdit', 'te-name'], ['resched', 'resched-date']];
+    const pairs = [['delAsk', 'del-go'], ['taskId', 'drawer-close'], ['tplEdit', 'te-name'], ['resched', 'resched-date']];
     this._fprev = this._fprev || {}; this._fret = this._fret || {};
     for (const [k, id] of pairs) {
       const was = !!this._fprev[k], now = !!this.state[k];
@@ -1671,6 +1689,10 @@ class Component extends DCLogic {
       else if (f === 'Archived') { verb = l.to === 'Archived' ? 'archived' : 'restored'; obj = pname; rest = ''; }
       else if (f === 'Day 1') { verb = 'moved Day 1 of'; obj = pname; rest = ` from ${l.from} to ${l.to}`; }
       else if (f === 'Note') { verb = 'added a note to'; obj = task; }
+      else if (f === 'Template · Removed from template') { verb = 'removed'; obj = `“${l.note}”`; rest = ` from the ${l.from} program template`; }
+      else if (f === 'Template · Added to template') { verb = 'added'; obj = `“${l.note}”`; rest = ` to the ${l.to} program template`; }
+      else if (f === 'Task' && l.to === 'Deleted') { verb = 'deleted the task'; obj = l.note || task; rest = pname ? ` from ${pname}` : ''; }
+      else if (f === 'Task' && l.to === 'Restored') { verb = 'restored the task'; obj = l.note || task; rest = pname ? ` in ${pname}` : ''; }
       else if (f === 'Task' && l.to === 'Added') { verb = 'added the task'; obj = l.note || task; rest = pname ? ` to ${pname}` : ''; }
       else if (f === 'Program' && l.to === 'Created') { verb = 'created'; obj = pname || 'a program'; rest = ''; }
       else if (f === 'File attached') { verb = 'attached a file to'; obj = task; }
@@ -1686,6 +1708,8 @@ class Component extends DCLogic {
         initials: initials(who), who: firstName(who) || who, verb, obj, rest, chain, hasChain: !!chain,
         note: f === 'Note' || (f !== 'Task' && f !== 'Bulk edit' && l.note) ? l.note : '', hasNote: !!(f === 'Note' ? l.note : (f !== 'Task' && f !== 'Bulk edit' && l.note)),
         meta: [time(l.at), pname].filter(Boolean).join(' · '),
+        canRestore: f === 'Task' && l.to === 'Deleted' && !!l.taskId && this.canDeleteNow() && !!(this.state.db.Tasks.find(x => x.id === l.taskId && x.deleted)),
+        restore: () => this.restoreTasks([l.taskId]), restoreLabel: `Restore ${l.note || task}`,
         isGroup: n > 1, open, toggleLabel: open ? 'Hide each change' : 'Show each change',
         toggle: () => this.setState({ histOpen: { ...(this.state.histOpen || {}), [id]: !open } }),
         parts: b.items.slice().reverse().map(x => `${time(x.at)} · ${x.from || '—'} → ${x.to || '—'}`),
@@ -1696,6 +1720,20 @@ class Component extends DCLogic {
     });
     return days;
   }
+  // D11/E13: tasks are soft-deleted (flagged, never erased), logged, and can be restored from History or with Undo.
+  deleteTasks(ids) {
+    const db = this.state.db, list = ids.map(id => db.Tasks.find(t => t.id === id)).filter(t => t && !t.deleted);
+    list.forEach(t => { this.patch('Tasks', t.id, { deleted: true }); this.log({ programId: t.programId, taskId: t.id, field: 'Task', from: '', to: 'Deleted', note: t.name }); });
+    this.setState({ delAsk: null, taskId: list.some(t => t.id === this.state.taskId) ? null : this.state.taskId, sel: {} });
+    this.flash(list.length === 1 ? 'Task deleted' : `${list.length} tasks deleted`, () => this.restoreTasks(list.map(t => t.id), true));
+  }
+  restoreTasks(ids, viaUndo) {
+    const db = this.state.db, list = ids.map(id => db.Tasks.find(t => t.id === id)).filter(t => t && t.deleted);
+    list.forEach(t => { this.patch('Tasks', t.id, { deleted: false }); this.log({ programId: t.programId, taskId: t.id, field: 'Task', from: '', to: 'Restored', note: t.name }); });
+    if (!viaUndo) this.flash(list.length === 1 ? `Restored "${list[0].name}"` : `${list.length} tasks restored`);
+    else this.flash(list.length === 1 ? 'Task restored' : `${list.length} tasks restored`);
+  }
+  canDeleteNow() { const u = this.state.db.Users.find(x => x.id === this.state.userId); return !!u && ['Admin', 'Program Manager'].includes(levelOf(u.role)); }
   fail(e) { this.flash('Save failed — ' + e.message); }
   // Every change made on screen is remembered while a reload is in flight, so a slow reload (an older snapshot) can
   // never put an old value back on screen over a newer one. See reload().
@@ -1789,7 +1827,7 @@ class Component extends DCLogic {
     const m = this.m, db = this.state.db, ids = new Set(programs.map(p => p.id));
     const pById = Object.fromEntries(db.Programs.map(p => [p.id, p])), tyById = Object.fromEntries(db.ProgramTypes.map(t => [t.id, t])), uById = Object.fromEntries(db.Users.map(u => [u.id, u]));
     const head = ['Program', 'State', 'City', 'Template', 'Day 1', 'Archived', 'Task', 'Activity type', 'Status', 'Priority', 'Due date', 'Owner', 'Role', 'Partner task', 'Links', 'Files', 'Notes'];
-    const rows = db.Tasks.filter(t => ids.has(t.programId)).sort((a, b) => (pById[a.programId].name + a.due < pById[b.programId].name + b.due ? -1 : 1)).map(t => {
+    const rows = db.Tasks.filter(t => !t.deleted && ids.has(t.programId)).sort((a, b) => (pById[a.programId].name + a.due < pById[b.programId].name + b.due ? -1 : 1)).map(t => {
       const p = pById[t.programId];
       return [p.name, m.stateOf(p), m.cityOf(p), (tyById[p.typeId] || {}).name || '', p.day1, p.archived ? 'Yes' : '', t.name, t.category || '', t.status, t.priority ? 'Yes' : '', t.due, (uById[t.ownerId] || {}).name || 'Unassigned', t.role,
         t.partnerOwned ? 'Yes' : '', (t.links || []).map(l => l.url).join(' '), (t.attachments || []).map(a => a.filename).join(', '), (t.notes || '').replace(/\n/g, ' / ')];
@@ -1842,7 +1880,7 @@ class Component extends DCLogic {
     const canPinL = isManager; // suggested in the proposal (section 14): Admins and Program Managers pin for everyone
     const tyById = Object.fromEntries(db.ProgramTypes.map(t => [t.id, t]));
     const pById = Object.fromEntries(db.Programs.map(p => [p.id, p]));
-    const tasks = db.Tasks, tById = Object.fromEntries(tasks.map(t => [t.id, t]));
+    const tasks = db.Tasks.filter(t => !t.deleted), tById = Object.fromEntries(tasks.map(t => [t.id, t]));
     const roles = m.ROLES;
     const liveP = id => !!pById[id] && !pById[id].archived;
     const canStatusFor = t => {
@@ -2282,6 +2320,7 @@ class Component extends DCLogic {
         onStatus: e => { const v = e.target.value; if (v) this.bulk(p.id, chosen, () => ({ status: v }), `Status → ${v}`); },
         onOwner: e => { const v = e.target.value; if (v) this.bulk(p.id, chosen, () => ({ ownerId: v === '-' ? '' : v }), `Owner → ${v === '-' ? 'Unassigned' : this.uname(v)}`); },
         onCat: e => { const v = e.target.value; if (v) this.bulk(p.id, chosen, () => ({ category: v }), `Activity type → ${v}`); },
+        askDelete: () => this.setState({ delAsk: { ids: chosen.map(t => t.id) } }),
         flag: () => this.bulk(p.id, chosen, () => ({ priority: true }), 'Flagged as priority'),
         unflag: () => this.bulk(p.id, chosen, () => ({ priority: false }), 'Priority flag removed'),
         onShift: e => this.setState({ bulkShift: parseInt(e.target.value, 10) || 0 }),
@@ -2459,6 +2498,8 @@ class Component extends DCLogic {
                 role: x.role, support: (x.supportRoles || []).join(', '), hasSupport: (x.supportRoles || []).length > 0,
                 partner: !!x.partnerOwned, onlyHere: x.types.length === 1, waits: waits.join(', '), hasWaits: waits.length > 0,
                 category: x.category || 'No type', catBg: (CAT[x.category] || CAT_NONE).bg, catFg: (CAT[x.category] || CAT_NONE).fg,
+                moreLabel: `More actions for ${x.name}`, menuOpen: s.tplMenu === x.id, toggleMenu: () => this.setState({ tplMenu: s.tplMenu === x.id ? null : x.id }),
+                removeFromTpl: () => { this.setState({ tplMenu: null }); this.patch('TemplateTasks', x.id, { types: x.types.filter(t => t !== sel.id) }); logT('Removed from template', sel.name, '—', x.name); this.flash(`Removed “${x.name}” from ${sel.name}`, () => { this.patch('TemplateTasks', x.id, { types: x.types }); logT('Added to template', '—', sel.name, x.name); }); },
                 editLabel: `Edit ${x.name}`, edit: () => this.setState({ tplEdit: { id: x.id, name: x.name, ...splitOff(x.offset), role: x.role, category: x.category || m.categorize(x.name, x.role), partnerOwned: !!x.partnerOwned, types: [...x.types], dependsOn: [...(x.dependsOn || [])], error: '' } }),
               };
             }),
@@ -2685,8 +2726,8 @@ class Component extends DCLogic {
         summary: `Due ${m.fmt(t.due)} · ${ownerNm} · ${t.category || 'No activity type'}`,
         canEditDetails: isManager && !p.archived, editOpen: !!dw.edit, editLabel: dw.edit ? 'Done editing' : 'Edit details', toggleEdit: () => setDw({ edit: !dw.edit }),
         filesOpen: !!dw.files, filesLabel: dw.files ? 'Hide' : 'Add file or link', toggleFiles: () => setDw({ files: !dw.files }),
-        hasMenu: stOk, menuOpen: !!dw.menu, toggleMenu: () => setDw({ menu: !dw.menu }),
-        menuItems: [{ label: t.priority ? 'Remove priority flag' : 'Flag as priority', icon: t.priority ? 'ph-fill ph-flag' : 'ph ph-flag', color: '#14213D', go: () => { setDw({ menu: false }); this.setTask(t, 'priority', !t.priority); } }],
+        hasMenu: stOk || (isManager && !p.archived), menuOpen: !!dw.menu, toggleMenu: () => setDw({ menu: !dw.menu }),
+        menuItems: [...(isManager && !p.archived ? [{ label: 'Delete task…', icon: 'ph ph-trash', color: '#962B1E', go: () => { setDw({ menu: false }); this.setState({ delAsk: { ids: [t.id] } }); } }] : []), { label: t.priority ? 'Remove priority flag' : 'Flag as priority', icon: t.priority ? 'ph-fill ph-flag' : 'ph ph-flag', color: '#14213D', go: () => { setDw({ menu: false }); this.setTask(t, 'priority', !t.priority); } }],
         savedText: s.saved && s.saved.id === t.id ? s.saved.text : '',
         log: dw.hist ? allLog : allLog.slice(0, 3), logMore: allLog.length > 3, logMoreLabel: dw.hist ? 'Show fewer' : `Show all ${allLog.length}`, toggleHist: () => setDw({ hist: !dw.hist }),
         canRename: isManager && !p.archived, renaming: s.rename !== null && s.rename !== undefined, notRenaming: s.rename === null || s.rename === undefined, renameVal: s.rename || '',
@@ -2734,6 +2775,27 @@ class Component extends DCLogic {
         this.patch('Tasks', t.id, { notes: (t.notes ? t.notes + '\n' : '') + line });
         this.log({ programId: t.programId, taskId: t.id, field: 'Note', note: txt });
         this.setState({ note: '' });
+      };
+    }
+
+    // Delete confirmation (D11/E13): names the task and program, warns about what else is affected.
+    out.hasDel = !!(s.delAsk && isManager);
+    if (out.hasDel) {
+      const list = s.delAsk.ids.map(id => tById[id]).filter(Boolean);
+      const idset = new Set(list.map(t => t.id));
+      const progs = [...new Set(list.map(t => (pById[t.programId] || {}).name).filter(Boolean))];
+      const waiting = tasks.filter(x => !idset.has(x.id) && (x.dependsOn || []).some(d => idset.has(d)));
+      const started = list.filter(t => t.status !== 'Not started').length, withFiles = list.filter(t => (t.attachments || []).length || (t.links || []).length).length;
+      const warns = [];
+      if (waiting.length) warns.push(`${plural(waiting.length, 'other task')} ${waiting.length === 1 ? 'is' : 'are'} waiting on ${list.length === 1 ? 'this one' : 'these'}, so ${waiting.length === 1 ? 'it' : 'they'} will no longer be held up.`);
+      if (started) warns.push(`${started === 1 && list.length === 1 ? 'This task has' : `${started} of these have`} already been started or finished.`);
+      if (withFiles) warns.push(`${withFiles === 1 && list.length === 1 ? 'This task has' : `${withFiles} of these have`} files or links attached.`);
+      out.del = {
+        title: list.length === 1 ? 'Delete this task?' : `Delete ${list.length} tasks?`,
+        what: list.length === 1 ? `“${list[0].name}” in ${progs[0] || 'this program'}.` : `${list.length} tasks in ${progs.join(', ') || 'this program'}:`,
+        hasList: list.length > 1, names: list.slice(0, 6).map(t => t.name).concat(list.length > 6 ? [`and ${list.length - 6} more`] : []),
+        hasWarn: warns.length > 0, warns, goLabel: list.length === 1 ? 'Delete task' : `Delete ${list.length} tasks`,
+        cancel: () => this.setState({ delAsk: null }), go: () => this.deleteTasks(list.map(t => t.id)),
       };
     }
 
