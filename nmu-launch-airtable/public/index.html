@@ -1268,7 +1268,7 @@ button.dd{cursor:pointer;font-family:inherit}
             <div style="display:grid;grid-template-columns:minmax(140px,1fr) minmax(180px,1fr) 190px 120px 200px 90px;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #E7ECF4;background:#FFFFFF;opacity:{{ u.opacity }};min-width:860px">
               <div style="font-weight:500">{{ u.name }}</div>
               <div style="font-size:13.5px;color:#46526F">{{ u.email }}</div>
-              <select aria-label="{{ u.roleAria }}" key="{{ u.roleKey }}" value="{{ u.role }}" onChange="{{ u.onRole }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:5px 6px;font-size:13.5px"><sc-for list="{{ roles }}" as="ro"><option>{{ ro }}</option></sc-for></select>
+              <select aria-label="{{ u.roleAria }}" key="{{ u.roleKey }}" value="{{ u.roleVal }}" onChange="{{ u.onRole }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:5px 6px;font-size:13.5px"><option value="__none">Choose a role…</option><sc-for list="{{ roles }}" as="ro"><option>{{ ro }}</option></sc-for></select>
               <div style="font-size:13px;color:#56627F">{{ u.level }}</div>
               <div>
                 <sc-if value="{{ u.isPartner }}"><select aria-label="{{ u.progAria }}" key="{{ u.progKey }}" value="{{ u.programId }}" onChange="{{ u.onProgram }}" style="background:#FBF8F1;border:1px solid #8792AC;color:#14213D;border-radius:6px;padding:5px 6px;font-size:13.5px;width:100%"><option value="">— choose —</option><sc-for list="{{ progOpts }}" as="o"><option value="{{ o.id }}">{{ o.name }}</option></sc-for></select></sc-if>
@@ -2656,9 +2656,9 @@ class Component extends DCLogic {
         reset: async () => { const db2 = await this.api.reset(); this.setState({ db: db2, taskId: null }); this.flash('Demo data reset'); },
         tables: [['Programs', 'Session + Site'], ['Tasks', 'Work'], ['TemplateTasks', 'Steps'], ['ProgramTypes', 'Template List'], ['Users', 'Users + Roles'], ['ChangeLog', 'Change Log']].map(([k, t]) => ({ table: t, count: db[k].length, fields: Object.keys(db[k][0] || {}).length })),
         users: users.map(u => ({
-          level: levelOf(u.role), roleAria: `Role for ${u.name}`, progAria: `Partner program for ${u.name}`, name: u.name, email: u.email, role: u.role, roleKey: u.id + u.role, progKey: u.id + (u.programId || '-'), programId: u.programId, isPartner: u.role === 'Partner', notPartner: u.role !== 'Partner',
+          level: levelOf(u.role), roleAria: `Role for ${u.name}`, progAria: `Partner program for ${u.name}`, name: u.name, email: u.email, role: u.role, roleVal: u.role || '__none', roleKey: u.id + u.role, progKey: u.id + (u.programId || '-'), programId: u.programId, isPartner: u.role === 'Partner', notPartner: u.role !== 'Partner',
           isMe: u.id === me.id, opacity: u.active ? 1 : 0.5, activeLabel: u.active ? 'Deactivate' : 'Reactivate',
-          onRole: e => { this.patch('Users', u.id, { role: e.target.value }); this.log({ field: `Role · ${u.name}`, from: u.role, to: e.target.value }); },
+          onRole: e => { if (e.target.value === '__none') return; this.patch('Users', u.id, { role: e.target.value }); this.log({ field: `Role · ${u.name}`, from: u.role, to: e.target.value }); },
           onProgram: e => { this.patch('Users', u.id, { programId: e.target.value }); this.log({ programId: e.target.value, field: `Partner access · ${u.name}`, from: pById[u.programId]?.name || '—', to: pById[e.target.value]?.name || '—' }); },
           toggle: () => { this.patch('Users', u.id, { active: !u.active }); this.log({ field: `Access · ${u.name}`, from: u.active ? 'Active' : 'Inactive', to: u.active ? 'Inactive' : 'Active' }); },
         })),
