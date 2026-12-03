@@ -6,7 +6,7 @@ import { passwordProblem, pwnedCount } from './commonPasswords.js';
 import { sendMail } from './mailer.js';
 
 export const COOKIE = 'nmu_sid';
-export const DEMO = { email: 'demo@email.com', password: '123456789', name: 'Demo User', role: 'Program Manager' };
+export const DEMO = { email: 'demo@email.com', password: '123456789', name: 'Demo User', role: 'Executive Director' };
 const IDLE_MS = 30 * 60 * 1000, ABS_MS = 12 * 3600 * 1000, WINDOW_MS = 15 * 60 * 1000, MAX_FAILS = 5, MAX_IP = 40;
 const TOKEN_MS = { reset: 3600e3, unlock: 900e3, invite: 7 * 86400e3 };
 
@@ -89,8 +89,10 @@ export async function login(req, res, emailIn, pw) {
   const good = await checkPw(String(pw || ''), c ? c.hash : DUMMY);
   if (!c || !good) { await hit(req, 'login'); if (c) await bump('login:' + email); return { ok: false, code: 'bad' }; }
   await st.attemptClear('login:' + email);
-  const user = await st.userById(c.userId);
+  let user = await st.userById(c.userId);
   if (!user) return { ok: false, code: 'bad' };
+  // The demo account is always an active Admin (Executive Director), even if someone changed it.
+  if (email === DEMO.email && (user.role !== DEMO.role || !user.active)) { await st.userSetRole(user.id, DEMO.role); user = await st.userById(user.id); }
   await startSession(res, user);
   return { ok: true, user };
 }
@@ -130,4 +132,4 @@ export async function setPassword(email, pw) {
   await st.credSetHash(c.id, await hashPw(pw)); await st.sessionsEndFor(c.userId); await st.attemptClear('login:' + email); return true;
 }
 export const verifyPassword = async (email, pw) => { const c = await store().cred(email); return !!c && checkPw(String(pw || ''), c.hash); };
-export const publicUser = u => u && { id: u.id, email: u.email, name: u.name, role: u.role, siteId: u.siteId, pending: !u.active || !u.role };
+export const publicUser = u => u && { id: u.id, email: u.email, name: u.name, role: u.role, siteId: u.siteId, pending: !u.active || !u.role, demo: u.email === DEMO.email };

@@ -346,8 +346,8 @@ button.dd{cursor:pointer;font-family:inherit}
     </sc-if>
     <sc-if value="{{ authOn }}">
     <div class="rolechip-wrap">
-      <button class="rolechip" aria-haspopup="menu" aria-expanded="{{ roleOpen }}" aria-label="Account menu for {{ meLabel }}" title="{{ meLabel }}" onClick="{{ toggleRole }}"><span class="rc-av" aria-hidden="true">{{ meInitials }}</span><span class="nl rc-text"><span class="rc-k">Signed in</span><span class="rc-v">{{ meLabel }}</span></span><i aria-hidden="true" class="nl ph ph-caret-up-down"></i></button>
-      <sc-if value="{{ roleOpen }}"><div class="rolelist nl" role="menu" aria-label="Account"><button role="menuitem" class="ri" onClick="{{ changePw }}"><span class="ri-n">Change password</span></button><button role="menuitem" class="ri" onClick="{{ signOut }}"><span class="ri-n">Sign out</span></button></div></sc-if>
+      <button class="rolechip" aria-haspopup="menu" aria-expanded="{{ roleOpen }}" aria-label="Account menu for {{ meLabel }}" title="{{ meLabel }}" onClick="{{ toggleRole }}"><span class="rc-av" aria-hidden="true">{{ meInitials }}</span><span class="nl rc-text"><span class="rc-k">{{ chipK }}</span><span class="rc-v">{{ meLabel }}</span></span><i aria-hidden="true" class="nl ph ph-caret-up-down"></i></button>
+      <sc-if value="{{ roleOpen }}"><div class="rolelist nl" role="menu" aria-label="Account"><sc-if value="{{ canViewAs }}"><div class="ri-h" style="padding:6px 10px 2px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75">Demo: view as</div><sc-for list="{{ userOpts }}" as="o"><button role="menuitemradio" aria-checked="{{ o.on }}" class="ri" onClick="{{ o.go }}"><span class="ri-n">{{ o.name }}</span><span class="ri-r">{{ o.role }}</span></button></sc-for><div style="border-top:1px solid #D9DEEA;margin:4px 0"></div></sc-if><button role="menuitem" class="ri" onClick="{{ changePw }}"><span class="ri-n">Change password</span></button><button role="menuitem" class="ri" onClick="{{ signOut }}"><span class="ri-n">Sign out</span></button></div></sc-if>
     </div>
     </sc-if>
     <nav aria-label="Main" class="nav-items">
@@ -1630,7 +1630,7 @@ class Component extends DCLogic {
     // D15/E16: ?day=YYYY-MM-DD opens the calendar on that day.
     let dayQ = {}; try { const qd = new URLSearchParams(location.search).get('day'); if (/^\d{4}-\d{2}-\d{2}$/.test(qd || '')) dayQ = { view: 'calendar', calDay: qd, calMonth: qd.slice(0, 7) }; } catch (e) { }
     let who = {};
-    if (authUser) { const mine = db.Users.find(u => (u.email || '').toLowerCase() === authUser.email); if (mine) who = { userId: mine.id, ...(ui.userId !== mine.id ? { view: levelOf(mine.role) === 'Admin' ? 'programs' : levelOf(mine.role) === 'Partner POC' ? 'portal' : 'mytasks' } : {}) }; }
+    if (authUser) { const mine = db.Users.find(u => (u.email || '').toLowerCase() === authUser.email); if (mine && authUser.demo && ui.userId && db.Users.some(u => u.id === ui.userId)) who = {}; else if (mine) who = { userId: mine.id, ...(ui.userId !== mine.id ? { view: levelOf(mine.role) === 'Admin' ? 'programs' : levelOf(mine.role) === 'Partner POC' ? 'portal' : 'mytasks' } : {}) }; }
     this.setState({ ready: true, db, ...ui, ...pref, ...dayQ, ...who });
     this._kd = () => { this._kbd = true; }; this._pd = () => { this._kbd = false; };
     window.addEventListener('keydown', this._kd, true); window.addEventListener('pointerdown', this._pd, true);
@@ -2018,7 +2018,7 @@ class Component extends DCLogic {
     const out = {
       ...base, loading: false, roles, progOpts, nav, navAdmin, hasAdminNav: navAdmin.length > 0, tabbar, userId: me.id,
       // Until real sign-in ships: the current role is always visible and one click opens the role picker. Each role lands on its own first page.
-      authOn: !!window.NMUAuth?.user, authOff: !window.NMUAuth?.user, changePw: () => { this.setState({ roleOpen: false }); window.NMUAuth.changePassword(); }, signOut: () => window.NMUAuth.signOut(),
+      authOn: !!window.NMUAuth?.user, authOff: !window.NMUAuth?.user, canViewAs: !!window.NMUAuth?.user?.demo, chipK: window.NMUAuth?.user?.demo && (me.email || '').toLowerCase() !== window.NMUAuth.user.email ? 'Viewing as' : 'Signed in', changePw: () => { this.setState({ roleOpen: false }); window.NMUAuth.changePassword(); }, signOut: () => window.NMUAuth.signOut(),
       roleOpen: !!s.roleOpen, toggleRole: () => this.setState({ roleOpen: !s.roleOpen, navOpen: true }),
       userOpts: users.filter(u => u.active).map(u => ({ id: u.id, name: u.name, role: u.role, on: u.id === me.id, go: () => this.go(levelOf(u.role) === 'Admin' ? 'programs' : levelOf(u.role) === 'Partner POC' ? 'portal' : 'mytasks', { userId: u.id, roleOpen: false }) })),
       accessNote: LEVEL_NOTE[level], meLabel: `${me.name} · ${me.role}`, meInitials: initials(me.name),

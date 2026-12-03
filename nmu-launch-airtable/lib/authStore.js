@@ -44,6 +44,10 @@ function airtableStore() {
       if (role) { const rn = await roles(); const id = Object.keys(rn).find(k => rn[k] === role); if (id) f['Roles'] = [id]; }
       return userRow(await create(T.users, f));
     },
+    async userSetRole(id, role) {
+      const rn = await roles(); const rid = Object.keys(rn).find(k => rn[k] === role);
+      await update(T.users, id, { Status: 'Active', ...(rid ? { Roles: [rid] } : {}) });
+    },
     async sessionCreate(s) { return sessRow(await create(T.sess, { 'Token Hash': s.hash, Email: s.email, 'User Id': s.userId, Created: s.created, 'Last Seen': s.lastSeen, Expires: s.expires })); },
     async session(hash) { return sessRow(await find(T.sess, `{Token Hash}='${q(hash)}'`)); },
     async sessionTouch(id, lastSeen) { await update(T.sess, id, { 'Last Seen': lastSeen }); },
@@ -69,6 +73,7 @@ function memoryStore() {
     async credSetHash(i, hash) { const c = g.creds.find(x => x.id === i); if (c) c.hash = hash; },
     async userByEmail(email) { return g.users.find(u => u.email === email) || null; },
     async userById(i) { return g.users.find(u => u.id === i) || null; },
+    async userSetRole(i, role) { const u = g.users.find(x => x.id === i); if (u) { u.role = role; u.active = true; } },
     async userSetActive(i, a) { const u = g.users.find(x => x.id === i); if (u) u.active = a; },
     async userCreate({ email, name, role, status }) { const u = { id: id('usr_mem'), email, name, role: role || '', active: status !== 'Inactive', siteId: '' }; g.users.push(u); return u; },
     async sessionCreate(s) { const r = { id: id('se'), ...s, ended: false }; g.sess.push(r); return r; },
