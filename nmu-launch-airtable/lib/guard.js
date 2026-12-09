@@ -2,7 +2,7 @@
 import { currentUser, authRequired } from './auth.js';
 import { env } from './server.js';
 
-export const LEVEL = { 'Executive Director': 'Admin', 'Program Manager': 'Program Manager', Partner: 'Partner POC' };
+export const LEVEL = { 'Executive Director': 'Admin', 'Program Manager': 'Admin', Partner: 'Partner POC' };
 export const levelOf = role => LEVEL[role] || 'Other Staff';
 
 // Returns the signed-in user, or null after sending the error response. Passes { user: null } when sign-in is off.
@@ -31,7 +31,6 @@ export async function allowProxy(ctx, table, method, body) {
   const { level, user } = ctx;
   if (level === 'Admin') return '';
   if (table === 'Change Log') return method === 'POST' ? '' : 'Not allowed';
-  if (level === 'Program Manager') return MANAGE.has(table) ? 'Your role cannot change templates or users' : '';
   const recs = Array.isArray(body && body.records) ? body.records : [];
   if (method !== 'PATCH' || !recs.length) return 'Your role cannot make this change';
   if (level === 'Other Staff') {

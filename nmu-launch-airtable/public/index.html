@@ -1256,7 +1256,7 @@ button.dd{cursor:pointer;font-family:inherit}
         <div class="sec-note" style="margin-bottom:10px">{{ ad.mapping }}</div>
         <div style="border:1px solid #E7E2D6;border-radius:12px;overflow:auto;margin-bottom:8px">
           <table class="perm" style="min-width:720px">
-            <thead><tr><th>Action</th><th>Admin</th><th>Program Manager</th><th>Other Staff</th><th>Partner POC</th></tr></thead>
+            <thead><tr><th>Action</th><th>Admin (Executive Director, Program Manager)</th><th>Other Staff</th><th>Partner POC</th></tr></thead>
             <tbody><sc-for list="{{ ad.perms }}" as="pr"><tr><td>{{ pr.action }}</td><sc-for list="{{ pr.cells }}" as="c"><td class="{{ c.cls }}">{{ c.text }}</td></sc-for></tr></sc-for></tbody>
           </table>
         </div>
@@ -1518,40 +1518,38 @@ const NAV = {
   admin: ['Users & roles', 'ph ph-users-three'], portal: ['Partner portal', 'ph ph-handshake'], calendar: ['Calendar', 'ph ph-calendar-blank'],
 };
 // Roles and permissions (design proposal, section 9). Job titles map to four access levels.
-// Admin = Executive Director; Program Manager; Other Staff = Program Assistant, Grant Writer,
+// Admin = Executive Director, Program Manager; Other Staff = Program Assistant, Grant Writer,
 // Marketing Director, Operations Director; Partner POC = Partner. Hiding is not security: the
 // server must enforce this table too (implementation dependency D3).
 const LEVEL = {
-  'Executive Director': 'Admin', 'Program Manager': 'Program Manager',
+  'Executive Director': 'Admin', 'Program Manager': 'Admin',
   'Program Assistant': 'Other Staff', 'Grant Writer': 'Other Staff', 'Marketing Director': 'Other Staff', 'Operations Director': 'Other Staff',
   'Partner': 'Partner POC',
 };
 const levelOf = role => LEVEL[role] || 'Other Staff';
 const PAGES = {
   'Admin': ['programs', 'mytasks', 'calendar', 'new', 'history', 'templates', 'admin'],
-  'Program Manager': ['mytasks', 'programs', 'calendar', 'new', 'history'],
   'Other Staff': ['mytasks', 'programs', 'calendar', 'history'],
   'Partner POC': ['portal'],
 };
 const LEVEL_NOTE = {
   'Admin': 'Admin: everything, incl. templates and users.',
-  'Program Manager': 'Program Manager: programs, Day 1, tasks and site details.',
   'Other Staff': 'Other Staff: see every program; update your own tasks.',
   'Partner POC': 'Partner: own site’s partner tasks only.',
 };
-// [action, Admin, Program Manager, Other Staff, Partner POC]; true = ✓, false = —, text = scoped.
+// [action, Admin, Other Staff, Partner POC]; true = ✓, false = —, text = scoped.
 const PERMS = [
-  ['View programs & tasks', true, true, true, 'Partner-owned tasks'],
-  ['Update task status', true, true, 'Own tasks', 'Partner-owned tasks'],
-  ['Upload documents', true, true, true, 'Partner-owned tasks'],
-  ['Open files partners upload', true, 'Their programs', false, 'Files they sent'],
-  ['Create or copy a program', true, true, false, false],
-  ['Change Day 1', true, true, false, false],
-  ['Edit site details', true, true, false, 'Own site (contact, shipping)'],
-  ['Add or remove tasks on a program', true, true, false, false],
-  ['Edit templates', true, false, false, false],
-  ['Manage users & roles', true, false, false, false],
-  ['Receive email reminders', 'Own tasks', 'Own tasks', 'Own tasks', 'Partner-owned tasks'],
+  ['View programs & tasks', true, true, 'Partner-owned tasks'],
+  ['Update task status', true, 'Own tasks', 'Partner-owned tasks'],
+  ['Upload documents', true, true, 'Partner-owned tasks'],
+  ['Open files partners upload', true, false, 'Files they sent'],
+  ['Create or copy a program', true, false, false],
+  ['Change Day 1', true, false, false],
+  ['Edit site details', true, false, 'Own site (contact, shipping)'],
+  ['Add or remove tasks on a program', true, false, false],
+  ['Edit templates', true, false, false],
+  ['Manage users & roles', true, false, false],
+  ['Receive email reminders', 'Own tasks', 'Own tasks', 'Partner-owned tasks'],
 ];
 
 // Day 1 ruler family: one scale, 120 days before Day 1 to 60 after; Day 1 sits at 66.67%.
@@ -1755,7 +1753,7 @@ class Component extends DCLogic {
     if (!viaUndo) this.flash(list.length === 1 ? `Restored "${list[0].name}"` : `${list.length} tasks restored`);
     else this.flash(list.length === 1 ? 'Task restored' : `${list.length} tasks restored`);
   }
-  canDeleteNow() { const u = this.state.db.Users.find(x => x.id === this.state.userId); return !!u && ['Admin', 'Program Manager'].includes(levelOf(u.role)); }
+  canDeleteNow() { const u = this.state.db.Users.find(x => x.id === this.state.userId); return !!u && levelOf(u.role) === 'Admin'; }
   fail(e) { this.flash('Save failed — ' + e.message); }
   // Every change made on screen is remembered while a reload is in flight, so a slow reload (an older snapshot) can
   // never put an old value back on screen over a newer one. See reload().
@@ -1896,7 +1894,7 @@ class Component extends DCLogic {
     let view = s.view;
     if (view === 'program' ? !access.includes('programs') : !access.includes(view)) view = access[0];
     const isAdminL = level === 'Admin';
-    const isManager = level === 'Admin' || level === 'Program Manager';
+    const isManager = level === 'Admin';
     const isPartner = level === 'Partner POC';
     const readOnly = !isManager; // planning changes (dates, owners, tasks, Day 1, site details) are for Admins and Program Managers
     const canPinL = isManager; // suggested in the proposal (section 14): Admins and Program Managers pin for everyone
@@ -2650,7 +2648,7 @@ class Component extends DCLogic {
           setTimeout(() => this.setState({ backfilling: false }), 4000);
         },
         isMock: this.api.mode === 'mock',
-        mapping: 'Job titles map to access levels: Admin = Executive Director; Program Manager = Program Manager; Other Staff = Program Assistant, Grant Writer, Marketing Director, Operations Director; Partner POC = Partner.',
+        mapping: 'Job titles map to access levels: Admin = Executive Director and Program Manager; Other Staff = Program Assistant, Grant Writer, Marketing Director, Operations Director; Partner POC = Partner.',
         perms: PERMS.map(([action, ...cells]) => ({ action, cells: cells.map(c => c === true ? { text: '✓', cls: 'y' } : c === false ? { text: '—', cls: 'no' } : { text: c, cls: 'sc' }) })),
         modeHelp: this.api.mode === 'mock' ? 'Running on sample data stored in this browser. Point the app at a server proxy that holds the Airtable token to switch to live data — no UI changes needed.' : 'Reading and writing through the server proxy.',
         reset: async () => { const db2 = await this.api.reset(); this.setState({ db: db2, taskId: null }); this.flash('Demo data reset'); },
