@@ -2,6 +2,8 @@
 
 A copy of `Project management system prototype/` connected to NMU's Airtable base. The original folder is unchanged.
 
+The app lives in the `nmu-launch-airtable/` folder. File paths and commands below are relative to that folder, so run `cd nmu-launch-airtable` first.
+
 The schema it reads and writes is described in the "NMU Airtable Design" doc: Session + Site (programs), Work (tasks), Steps (template tasks, one shared list tagged by program type), Template List (program types), Users + Roles, and Change Log.
 
 ## How it fits together
